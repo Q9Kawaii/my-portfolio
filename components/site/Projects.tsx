@@ -1,7 +1,7 @@
 "use client";
-import { ArrowRight, ArrowUpRight, Github, Lock, ShieldCheck } from "lucide-react";
+import { ArrowRight, ArrowUpRight, FileText, Github, Lock, ShieldCheck, X } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Project } from "@/lib/types";
 import { Section, SmartImage, Tag, exhibit } from "./ui";
 
@@ -32,10 +32,18 @@ function Meta({ p }: { p: Project }) {
   return <p className="font-mono text-[0.7rem] uppercase tracking-[0.12em] text-muted">{bits.join(" · ")}</p>;
 }
 
-function Links({ p }: { p: Project }) {
-  if (!p.liveUrl && !p.repoUrl && !p.isPrivate) return null;
+type Open = (p: Project) => void;
+
+function Links({ p, onOverview }: { p: Project; onOverview?: Open }) {
+  if (!p.liveUrl && !p.repoUrl && !p.isPrivate && !p.overview) return null;
   return (
     <div className="flex flex-wrap items-center gap-2.5">
+      {p.overview && onOverview && (
+        <button type="button" onClick={() => onOverview(p)} className="btn btn-primary btn-sm">
+          <FileText size={14} aria-hidden /> Overview
+          <span className="sr-only">: {p.title}</span>
+        </button>
+      )}
       {p.liveUrl && (
         <a href={p.liveUrl} target="_blank" rel="noopener noreferrer" className="btn btn-primary btn-sm">
           Visit live site <ArrowUpRight size={14} aria-hidden />
@@ -71,7 +79,7 @@ function TechList({ tech, max = 6 }: { tech: string[]; max?: number }) {
 }
 
 /** Large alternating row for the lead exhibits. */
-function FeatureRow({ p, n, flip }: { p: Project; n: number; flip: boolean }) {
+function FeatureRow({ p, n, flip, onOverview }: { p: Project; n: number; flip: boolean; onOverview: Open }) {
   return (
     <article aria-labelledby={`p-${p.id}`} className="group grid items-center gap-10 lg:grid-cols-12 lg:gap-14">
       {p.image && (
@@ -90,14 +98,14 @@ function FeatureRow({ p, n, flip }: { p: Project; n: number; flip: boolean }) {
           <TechList tech={p.tech} />
         </div>
         <div className="mt-7">
-          <Links p={p} />
+          <Links p={p} onOverview={onOverview} />
         </div>
       </div>
     </article>
   );
 }
 
-function Card({ p, n }: { p: Project; n: number }) {
+function Card({ p, n, onOverview }: { p: Project; n: number; onOverview: Open }) {
   return (
     <article aria-labelledby={`p-${p.id}`} className="group card card-hover flex h-full flex-col p-4 pt-6">
       {p.image && <Shot p={p} n={n} priority={false} sizes="(min-width: 1024px) 360px, (min-width: 640px) 50vw, 100vw" />}
@@ -111,15 +119,76 @@ function Card({ p, n }: { p: Project; n: number }) {
           <TechList tech={p.tech} max={4} />
         </div>
         <div className="mt-auto pt-6">
-          <Links p={p} />
+          <Links p={p} onOverview={onOverview} />
         </div>
       </div>
     </article>
   );
 }
 
+
+/** Slide-in overview panel. Lives outside the shifted content so `fixed` stays relative to the viewport. */
+function OverviewPanel({ p, onClose }: { p: Project | null; onClose: () => void }) {
+  const closeRef = useRef<HTMLButtonElement>(null);
+  const open = !!p;
+
+  useEffect(() => {
+    if (!open) return;
+    closeRef.current?.focus({ preventScroll: true });
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open, onClose]);
+
+  const body = (p?.overviewBody?.trim() || p?.description || "").split(/\n\s*\n/).filter(Boolean);
+  const shots = [p?.image, ...(p?.gallery ?? [])].filter((x): x is string => !!x);
+
+  return (
+    <aside
+      role="dialog"
+      aria-modal="false"
+      aria-label={p ? `${p.title} overview` : "Project overview"}
+      aria-hidden={!open}
+      inert={!open}
+      className={`fixed inset-y-0 right-0 z-[60] flex w-full flex-col border-l-2 border-line bg-bg shadow-[var(--shadow-hard)] transition-transform duration-500 ease-[cubic-bezier(.22,1,.36,1)] motion-reduce:transition-none sm:w-[min(640px,92vw)] lg:w-[min(680px,48vw)] ${
+        open ? "translate-x-0" : "translate-x-full"
+      }`}
+    >
+      <div className="flex items-center justify-between border-b border-line px-5 py-3">
+        <span className="font-mono text-[0.7rem] uppercase tracking-[0.14em] text-accent">Project overview</span>
+        <button ref={closeRef} type="button" onClick={onClose} className="btn btn-ghost btn-sm" aria-label="Close overview">
+          <X size={14} aria-hidden /> Close
+        </button>
+      </div>
+      {p && (
+        <div className="flex-1 space-y-6 overflow-y-auto px-5 py-6 sm:px-7">
+          <div>
+            <Meta p={p} />
+            <h3 className="h2 mt-2 text-4xl text-text">{p.title}</h3>
+            <p className="mt-3 text-lg leading-relaxed text-text/85">{p.summary}</p>
+          </div>
+          <TechList tech={p.tech} max={20} />
+          {shots.map((src, i) => (
+            <div key={src + i} className="relative aspect-[16/10] w-full overflow-hidden border border-line bg-surface-2">
+              <SmartImage src={src} alt={`${p.title} screenshot ${i + 1}`} fill sizes="(min-width: 1024px) 640px, 100vw" className="object-cover object-top" />
+            </div>
+          ))}
+          <div className="space-y-4 leading-relaxed text-text/90">
+            {body.map((para, i) => (
+              <p key={i}>{para}</p>
+            ))}
+          </div>
+          <Links p={{ ...p, overview: false }} />
+        </div>
+      )}
+    </aside>
+  );
+}
+
 export default function Projects({ projects }: { projects: Project[] }) {
   const [showAll, setShowAll] = useState(false);
+  const [active, setActive] = useState<Project | null>(null);
+  const close = () => setActive(null);
   const visible = projects.filter((p) => !p.hidden);
   if (!visible.length) return null;
 
@@ -140,9 +209,15 @@ export default function Projects({ projects }: { projects: Project[] }) {
       intro="Products I have designed and built end to end, from access control to deployment."
       tinted
     >
+      <div className="overflow-x-clip">
+      <div
+        className={`origin-left transition-[transform,opacity] duration-500 ease-[cubic-bezier(.22,1,.36,1)] motion-reduce:transition-none ${
+          active ? "lg:-translate-x-[16vw] lg:scale-[0.86] lg:opacity-60" : ""
+        }`}
+      >
       <div className="space-y-24 md:space-y-32">
         {lead.map((p, i) => (
-          <FeatureRow key={p.id} p={p} n={i} flip={i % 2 === 1} />
+          <FeatureRow key={p.id} p={p} n={i} flip={i % 2 === 1} onOverview={setActive} />
         ))}
       </div>
 
@@ -150,7 +225,7 @@ export default function Projects({ projects }: { projects: Project[] }) {
         <ul className="mt-24 grid gap-x-6 gap-y-10 sm:grid-cols-2 md:mt-32 lg:grid-cols-3">
           {grid.map((p, i) => (
             <li key={p.id}>
-              <Card p={p} n={i + 2} />
+              <Card p={p} n={i + 2} onOverview={setActive} />
             </li>
           ))}
         </ul>
@@ -163,6 +238,10 @@ export default function Projects({ projects }: { projects: Project[] }) {
           </button>
         </div>
       )}
+
+      </div>
+      </div>
+      <OverviewPanel p={active} onClose={close} />
 
       <Link
         href="/lab"

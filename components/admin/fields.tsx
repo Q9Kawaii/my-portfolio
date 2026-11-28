@@ -344,3 +344,48 @@ export function SelectField({
     </div>
   );
 }
+
+
+/** A list of uploaded images: add, replace, remove. */
+export function GalleryField({
+  label,
+  value,
+  onChange,
+  folder,
+  help,
+}: {
+  label: string;
+  value: string[];
+  onChange: (v: string[]) => void;
+  folder: "projects" | "awards" | "profile" | "cv";
+  help?: string;
+}) {
+  return (
+    <div className="space-y-3">
+      <p className="text-sm font-semibold text-text">{label}</p>
+      {help && <p className="text-sm text-muted">{help}</p>}
+      {value.map((src, i) => (
+        <div key={i} className="flex items-start gap-3">
+          <div className="min-w-0 flex-1">
+            <MediaField
+              label={`Screenshot ${i + 1}`}
+              folder={folder}
+              value={src}
+              onChange={(v) => onChange(value.map((x, j) => (j === i ? v : x)))}
+            />
+          </div>
+          <button
+            type="button"
+            onClick={() => onChange(value.filter((_, j) => j !== i))}
+            className="btn btn-ghost btn-sm mt-7"
+          >
+            Remove
+          </button>
+        </div>
+      ))}
+      <button type="button" onClick={() => onChange([...value, ""])} className="btn btn-ghost btn-sm">
+        + Add screenshot
+      </button>
+    </div>
+  );
+}
