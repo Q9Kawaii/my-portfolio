@@ -127,24 +127,37 @@ function Card({ p, n, onOverview }: { p: Project; n: number; onOverview: Open })
 }
 
 
-/** Slide-in overview panel. Lives outside the shifted content so `fixed` stays relative to the viewport. */
-function OverviewPanel({ p, onClose }: { p: Project | null; onClose: () => void }) {
+/**
+ * Project overview as a big card on the page. On wide screens it sits beside the (shrunken)
+ * project cards and stays in view while scrolling the list; on phones it floats over the page.
+ * It grows in from slightly smaller instead of sliding in.
+ */
+function OverviewCard({
+  p,
+  open,
+  onClose,
+  column,
+}: {
+  p: Project | null;
+  open: boolean;
+  onClose: () => void;
+  column?: React.CSSProperties;
+}) {
   const closeRef = useRef<HTMLButtonElement>(null);
-  const panelRef = useRef<HTMLElement>(null);
-  const open = !!p;
+  const cardRef = useRef<HTMLDivElement>(null);
 
   // Focus the close button when a project opens (and when switching projects).
   useEffect(() => {
-    if (p) closeRef.current?.focus({ preventScroll: true });
-  }, [p]);
+    if (open) closeRef.current?.focus({ preventScroll: true });
+  }, [open, p]);
 
-  // Esc or a click outside the panel closes it. Clicks on another Overview button just switch projects.
+  // Esc or a click outside the card closes it. Clicks on another Overview button just switch projects.
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     const onDown = (e: PointerEvent) => {
       const t = e.target as Element | null;
-      if (!t || panelRef.current?.contains(t) || t.closest("[data-overview-trigger]")) return;
+      if (!t || cardRef.current?.contains(t) || t.closest("[data-overview-trigger]")) return;
       onClose();
     };
     window.addEventListener("keydown", onKey);
@@ -159,78 +172,92 @@ function OverviewPanel({ p, onClose }: { p: Project | null; onClose: () => void 
   const shots = [p?.image, ...(p?.gallery ?? [])].filter((x): x is string => !!x);
 
   return (
-    <aside
-      ref={panelRef}
-      role="dialog"
-      aria-modal="false"
-      aria-label={p ? `${p.title} overview` : "Project overview"}
-      aria-hidden={!open}
-      inert={!open}
-      className={`fixed inset-y-0 right-0 z-[60] flex w-full flex-col border-l-2 border-line bg-bg shadow-[var(--shadow-hard)] transition-transform duration-500 ease-[cubic-bezier(.22,1,.36,1)] motion-reduce:transition-none sm:w-[min(640px,92vw)] lg:w-[min(680px,48vw)] ${
-        open ? "translate-x-0" : "translate-x-full"
-      }`}
-    >
-      <div className="flex items-center justify-between border-b border-line px-5 py-3">
-        <span className="font-mono text-[0.7rem] uppercase tracking-[0.14em] text-accent">Project overview</span>
-        <button ref={closeRef} type="button" onClick={onClose} className="btn btn-ghost btn-sm" aria-label="Close overview">
-          <X size={14} aria-hidden /> Close
-        </button>
-      </div>
-      {p && (
-        <div className="flex-1 space-y-6 overflow-y-auto px-5 py-6 sm:px-7">
-          <div>
-            <Meta p={p} />
-            <h3 className="h2 mt-2 text-4xl text-text">{p.title}</h3>
-            <p className="mt-3 text-lg leading-relaxed text-text/85">{p.summary}</p>
-          </div>
-          <TechList tech={p.tech} max={20} />
-          {shots.map((src, i) => (
-            <div key={src + i} className="relative aspect-[16/10] w-full overflow-hidden border border-line bg-surface-2">
-              <SmartImage src={src} alt={`${p.title} screenshot ${i + 1}`} fill sizes="(min-width: 1024px) 640px, 100vw" className="object-cover object-top" />
-            </div>
-          ))}
-          <div className="space-y-4 leading-relaxed text-text/90">
-            {body.map((para, i) => (
-              <p key={i}>{para}</p>
-            ))}
-          </div>
-          <Links p={{ ...p, overview: false }} />
+    <div style={column} className="pointer-events-none lg:absolute lg:inset-y-0">
+      <div
+        ref={cardRef}
+        role="dialog"
+        aria-modal="false"
+        aria-label={p ? `${p.title} overview` : "Project overview"}
+        aria-hidden={!open}
+        inert={!open}
+        className={`card fixed inset-x-3 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] top-[4.75rem] z-[60] flex flex-col overflow-hidden shadow-[var(--shadow-lg)] transition-[opacity,transform] duration-500 ease-[cubic-bezier(.22,1,.36,1)] motion-reduce:transition-none lg:sticky lg:inset-x-auto lg:bottom-auto lg:top-[5.5rem] lg:z-10 lg:max-h-[calc(100vh-7rem)] ${
+          open ? "pointer-events-auto translate-y-0 scale-100 opacity-100 lg:delay-100" : "translate-y-3 scale-95 opacity-0"
+        }`}
+      >
+        <div className="flex items-center justify-between gap-3 border-b border-line px-5 py-3">
+          <span className="font-mono text-[0.7rem] uppercase tracking-[0.14em] text-accent">Project overview</span>
+          <button ref={closeRef} type="button" onClick={onClose} className="btn btn-ghost btn-sm" aria-label="Close overview">
+            <X size={14} aria-hidden /> Close
+          </button>
         </div>
-      )}
-    </aside>
+        {p && (
+          <div className="flex-1 space-y-6 overflow-y-auto overscroll-contain px-5 py-6 sm:px-7">
+            <div>
+              <Meta p={p} />
+              <h3 className="h2 mt-2 text-4xl text-text">{p.title}</h3>
+              <p className="mt-3 text-lg leading-relaxed text-text/85">{p.summary}</p>
+            </div>
+            <TechList tech={p.tech} max={20} />
+            {shots.map((src, i) => (
+              <div key={src + i} className="relative aspect-[16/10] w-full overflow-hidden border border-line bg-surface-2">
+                <SmartImage
+                  src={src}
+                  alt={`${p.title} screenshot ${i + 1}`}
+                  fill
+                  sizes="(min-width: 1024px) 720px, 100vw"
+                  className="object-cover object-top"
+                />
+              </div>
+            ))}
+            <div className="space-y-4 leading-relaxed text-text/90">
+              {body.map((para, i) => (
+                <p key={i}>{para}</p>
+              ))}
+            </div>
+            <Links p={{ ...p, overview: false }} />
+          </div>
+        )}
+      </div>
+    </div>
   );
 }
 
 export default function Projects({ projects }: { projects: Project[] }) {
   const [showAll, setShowAll] = useState(false);
   const [active, setActive] = useState<Project | null>(null);
-  // Remember which Overview button opened the panel so focus goes back to it on close.
+  // Keeps the last project rendered while the card animates closed.
+  const [shown, setShown] = useState<Project | null>(null);
+  // Remember which Overview button opened the card so focus goes back to it on close.
   const triggerRef = useRef<HTMLElement | null>(null);
-  // On wide screens the cards slide to the left edge and shrink to fit beside the panel.
-  // Measured at open time so nothing is cut off whatever the screen width.
-  const shiftRef = useRef<HTMLDivElement>(null);
-  const [shift, setShift] = useState<React.CSSProperties | undefined>(undefined);
+  // Wide screens: the project cards slide to the left edge and shrink; the big card takes the rest.
+  // Measured at open time from the untransformed wrapper, so it fits any screen width.
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const [layout, setLayout] = useState<{ shift: React.CSSProperties; column: React.CSSProperties } | null>(null);
   const open = useCallback((p: Project) => {
     triggerRef.current = document.activeElement as HTMLElement | null;
-    // Measure the untransformed wrapper, so switching projects while open gives the same result.
-    const el = shiftRef.current?.parentElement;
+    const el = wrapRef.current;
     if (el && window.matchMedia("(min-width: 1024px)").matches) {
       const r = el.getBoundingClientRect();
-      const panel = Math.min(680, window.innerWidth * 0.48);
       const gutter = 24;
-      const scale = Math.min(1, (window.innerWidth - panel - gutter * 2) / r.width);
-      setShift({
-        transform: `translateX(${gutter - r.left}px) scale(${scale})`,
-        // Pivot at the middle of the screen so what you were looking at stays in view.
-        transformOrigin: `0 ${window.innerHeight / 2 - r.top}px`,
-        opacity: 0.7,
+      const usable = window.innerWidth - gutter * 2;
+      const cardW = Math.min(760, Math.round(usable * 0.55));
+      const leftW = usable - cardW - gutter;
+      const scale = Math.min(1, leftW / r.width);
+      setLayout({
+        shift: {
+          transform: `translateX(${gutter - r.left}px) scale(${scale})`,
+          // Pivot at the middle of the screen so what you were looking at stays in view.
+          transformOrigin: `0 ${window.innerHeight / 2 - r.top}px`,
+        },
+        column: { left: gutter + leftW + gutter - r.left, width: cardW },
       });
     }
+    setShown(p);
     setActive(p);
   }, []);
   const close = useCallback(() => {
     setActive(null);
-    setShift(undefined);
+    setLayout(null);
     triggerRef.current?.focus({ preventScroll: true });
   }, []);
   const visible = projects.filter((p) => !p.hidden);
@@ -253,11 +280,10 @@ export default function Projects({ projects }: { projects: Project[] }) {
       intro="Products I have designed and built end to end, from access control to deployment."
       tinted
     >
-      <div>
+      <div ref={wrapRef} className="relative">
       <div
-        ref={shiftRef}
-        style={shift}
-        className="transition-[transform,opacity] duration-500 ease-[cubic-bezier(.22,1,.36,1)] motion-reduce:transition-none"
+        style={layout?.shift}
+        className="transition-transform duration-500 ease-[cubic-bezier(.22,1,.36,1)] motion-reduce:transition-none"
       >
       <div className="space-y-24 md:space-y-32">
         {lead.map((p, i) => (
@@ -284,8 +310,8 @@ export default function Projects({ projects }: { projects: Project[] }) {
       )}
 
       </div>
+      <OverviewCard p={shown} open={!!active} onClose={close} column={layout?.column} />
       </div>
-      <OverviewPanel p={active} onClose={close} />
 
       <Link
         href="/lab"
