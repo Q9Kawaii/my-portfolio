@@ -1,7 +1,7 @@
 "use client";
 import { ArrowRight, ArrowUpRight, FileText, Github, Lock, ShieldCheck, X } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { Project } from "@/lib/types";
 import { Section, SmartImage, Tag, exhibit } from "./ui";
 
@@ -39,7 +39,7 @@ function Links({ p, onOverview }: { p: Project; onOverview?: Open }) {
   return (
     <div className="flex flex-wrap items-center gap-2.5">
       {p.overview && onOverview && (
-        <button type="button" onClick={() => onOverview(p)} className="btn btn-primary btn-sm">
+        <button type="button" data-overview-trigger onClick={() => onOverview(p)} className="btn btn-primary btn-sm">
           <FileText size={14} aria-hidden /> Overview
           <span className="sr-only">: {p.title}</span>
         </button>
@@ -130,14 +130,29 @@ function Card({ p, n, onOverview }: { p: Project; n: number; onOverview: Open })
 /** Slide-in overview panel. Lives outside the shifted content so `fixed` stays relative to the viewport. */
 function OverviewPanel({ p, onClose }: { p: Project | null; onClose: () => void }) {
   const closeRef = useRef<HTMLButtonElement>(null);
+  const panelRef = useRef<HTMLElement>(null);
   const open = !!p;
 
+  // Focus the close button when a project opens (and when switching projects).
+  useEffect(() => {
+    if (p) closeRef.current?.focus({ preventScroll: true });
+  }, [p]);
+
+  // Esc or a click outside the panel closes it. Clicks on another Overview button just switch projects.
   useEffect(() => {
     if (!open) return;
-    closeRef.current?.focus({ preventScroll: true });
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    const onDown = (e: PointerEvent) => {
+      const t = e.target as Element | null;
+      if (!t || panelRef.current?.contains(t) || t.closest("[data-overview-trigger]")) return;
+      onClose();
+    };
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    document.addEventListener("pointerdown", onDown);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.removeEventListener("pointerdown", onDown);
+    };
   }, [open, onClose]);
 
   const body = (p?.overviewBody?.trim() || p?.description || "").split(/\n\s*\n/).filter(Boolean);
@@ -145,6 +160,7 @@ function OverviewPanel({ p, onClose }: { p: Project | null; onClose: () => void 
 
   return (
     <aside
+      ref={panelRef}
       role="dialog"
       aria-modal="false"
       aria-label={p ? `${p.title} overview` : "Project overview"}
@@ -188,7 +204,35 @@ function OverviewPanel({ p, onClose }: { p: Project | null; onClose: () => void 
 export default function Projects({ projects }: { projects: Project[] }) {
   const [showAll, setShowAll] = useState(false);
   const [active, setActive] = useState<Project | null>(null);
-  const close = () => setActive(null);
+  // Remember which Overview button opened the panel so focus goes back to it on close.
+  const triggerRef = useRef<HTMLElement | null>(null);
+  // On wide screens the cards slide to the left edge and shrink to fit beside the panel.
+  // Measured at open time so nothing is cut off whatever the screen width.
+  const shiftRef = useRef<HTMLDivElement>(null);
+  const [shift, setShift] = useState<React.CSSProperties | undefined>(undefined);
+  const open = useCallback((p: Project) => {
+    triggerRef.current = document.activeElement as HTMLElement | null;
+    // Measure the untransformed wrapper, so switching projects while open gives the same result.
+    const el = shiftRef.current?.parentElement;
+    if (el && window.matchMedia("(min-width: 1024px)").matches) {
+      const r = el.getBoundingClientRect();
+      const panel = Math.min(680, window.innerWidth * 0.48);
+      const gutter = 24;
+      const scale = Math.min(1, (window.innerWidth - panel - gutter * 2) / r.width);
+      setShift({
+        transform: `translateX(${gutter - r.left}px) scale(${scale})`,
+        // Pivot at the middle of the screen so what you were looking at stays in view.
+        transformOrigin: `0 ${window.innerHeight / 2 - r.top}px`,
+        opacity: 0.7,
+      });
+    }
+    setActive(p);
+  }, []);
+  const close = useCallback(() => {
+    setActive(null);
+    setShift(undefined);
+    triggerRef.current?.focus({ preventScroll: true });
+  }, []);
   const visible = projects.filter((p) => !p.hidden);
   if (!visible.length) return null;
 
@@ -209,15 +253,15 @@ export default function Projects({ projects }: { projects: Project[] }) {
       intro="Products I have designed and built end to end, from access control to deployment."
       tinted
     >
-      <div className="overflow-x-clip">
+      <div>
       <div
-        className={`origin-left transition-[transform,opacity] duration-500 ease-[cubic-bezier(.22,1,.36,1)] motion-reduce:transition-none ${
-          active ? "lg:-translate-x-[16vw] lg:scale-[0.86] lg:opacity-60" : ""
-        }`}
+        ref={shiftRef}
+        style={shift}
+        className="transition-[transform,opacity] duration-500 ease-[cubic-bezier(.22,1,.36,1)] motion-reduce:transition-none"
       >
       <div className="space-y-24 md:space-y-32">
         {lead.map((p, i) => (
-          <FeatureRow key={p.id} p={p} n={i} flip={i % 2 === 1} onOverview={setActive} />
+          <FeatureRow key={p.id} p={p} n={i} flip={i % 2 === 1} onOverview={open} />
         ))}
       </div>
 
@@ -225,7 +269,7 @@ export default function Projects({ projects }: { projects: Project[] }) {
         <ul className="mt-24 grid gap-x-6 gap-y-10 sm:grid-cols-2 md:mt-32 lg:grid-cols-3">
           {grid.map((p, i) => (
             <li key={p.id}>
-              <Card p={p} n={i + 2} onOverview={setActive} />
+              <Card p={p} n={i + 2} onOverview={open} />
             </li>
           ))}
         </ul>
