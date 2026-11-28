@@ -6,7 +6,7 @@ import { useCallback, useEffect, useState } from "react";
 import CollectionEditor, { type Notify } from "@/components/admin/CollectionEditor";
 import MessagesPanel from "@/components/admin/MessagesPanel";
 import TestimonialsPanel from "@/components/admin/TestimonialsPanel";
-import { AreaField, LinesField, MediaField, TagsField, TextField, Toggle } from "@/components/admin/fields";
+import { AreaField, GalleryField, LinesField, MediaField, TagsField, TextField, Toggle } from "@/components/admin/fields";
 import SettingsEditor from "@/components/admin/SettingsEditor";
 import { useAdmin } from "@/components/admin/useAdmin";
 import ThemeToggle from "@/components/ThemeToggle";
@@ -161,6 +161,7 @@ export default function Dashboard() {
                   badges={(p) => (
                     <>
                       {p.featured ? <Badge tone="accent">Featured</Badge> : <Badge>Not featured</Badge>}
+                      {p.overview && <Badge tone="accent">Overview on</Badge>}
                       {p.hidden && <Badge>Hidden</Badge>}
                       {p.isPrivate && <Badge>Private</Badge>}
                       {p.imageIsPlaceholder && <Badge tone="warn">Placeholder image</Badge>}
@@ -181,6 +182,9 @@ export default function Dashboard() {
                     hidden: true,
                     context: "",
                     year: "",
+                    overview: false,
+                    overviewBody: "",
+                    gallery: [],
                   })}
                   renderFields={(p, up) => (
                     <>
@@ -188,6 +192,25 @@ export default function Dashboard() {
                         <Toggle label="Featured" help="Shown first; the rest sit behind Show more" checked={p.featured} onChange={(v) => up({ featured: v })} />
                         <Toggle label="Hidden" help="Not shown on the site" checked={p.hidden} onChange={(v) => up({ hidden: v })} />
                         <Toggle label="Private code" help="Shows a lock badge" checked={p.isPrivate} onChange={(v) => up({ isPrivate: v })} />
+                      </div>
+                      <div className="border border-line p-4">
+                        <Toggle
+                          label="Project overview panel"
+                          help="Adds an Overview button on the card that opens the full write-up beside the cards. Off by default"
+                          checked={!!p.overview}
+                          onChange={(v) => up({ overview: v })}
+                        />
+                        {p.overview && (
+                          <div className="mt-4 space-y-4">
+                            <AreaField
+                              label="Overview text"
+                              help="Blank line between paragraphs. If empty, the Description above is used"
+                              value={p.overviewBody ?? ""}
+                              onChange={(v) => up({ overviewBody: v })}
+                            />
+                            <GalleryField label="Overview screenshots" folder="projects" value={p.gallery ?? []} onChange={(v) => up({ gallery: v })} />
+                          </div>
+                        )}
                       </div>
                       <div className="grid gap-4 sm:grid-cols-2">
                         <TextField label="Title" value={p.title} onChange={(v) => up({ title: v })} />

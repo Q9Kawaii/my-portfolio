@@ -56,6 +56,12 @@ export type Project = Ordered & {
   hidden: boolean;
   context: string; // e.g. "Internship · Maz Software Solutions"
   year?: string;
+  /** Show an "Overview" button that opens the in-page overview panel. Off by default. */
+  overview?: boolean;
+  /** Long-form overview text for the panel (paragraphs split by blank lines). Falls back to description. */
+  overviewBody?: string;
+  /** Extra screenshots shown in the overview panel. */
+  gallery?: string[];
 };
 
 export type GraphGroup = "Skills" | "Tools";
