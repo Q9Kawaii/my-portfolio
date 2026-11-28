@@ -2,6 +2,7 @@
 import { ArrowRight, ArrowUpRight, FileText, Github, Lock, ShieldCheck, X } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import type { Project } from "@/lib/types";
 import { Section, SmartImage, Tag, exhibit } from "./ui";
 
@@ -127,6 +128,40 @@ function Card({ p, n, onOverview }: { p: Project; n: number; onOverview: Open })
 }
 
 
+/** Screenshot at its natural shape; click to see it full size. */
+function ZoomImage({ src, alt, onZoom }: { src: string; alt: string; onZoom: (s: string) => void }) {
+  return (
+    <button
+      type="button"
+      onClick={() => onZoom(src)}
+      className="group relative block w-full cursor-zoom-in overflow-hidden border border-line bg-surface-2"
+      aria-label={`Enlarge: ${alt}`}
+    >
+      <SmartImage
+        src={src}
+        alt={alt}
+        width={1200}
+        height={750}
+        sizes="(min-width: 1024px) 360px, 100vw"
+        className="h-auto w-full transition-transform duration-300 group-hover:scale-[1.02]"
+      />
+    </button>
+  );
+}
+
+/** Images floated to one side so the text beside them wraps around (stacked full width on phones). */
+function Shots({ srcs, alt, side, onZoom }: { srcs: string[]; alt: string; side: "left" | "right"; onZoom: (s: string) => void }) {
+  return (
+    <div
+      className={`mb-4 space-y-3 sm:mb-3 sm:w-[48%] ${side === "right" ? "sm:float-right sm:ml-6" : "sm:float-left sm:mr-6"}`}
+    >
+      {srcs.map((src, i) => (
+        <ZoomImage key={src + i} src={src} alt={srcs.length > 1 ? `${alt} (${i + 1})` : alt} onZoom={onZoom} />
+      ))}
+    </div>
+  );
+}
+
 /**
  * Project overview as a big card on the page. On wide screens it sits beside the (shrunken)
  * project cards and stays in view while scrolling the list; on phones it floats over the page.
@@ -145,6 +180,19 @@ function OverviewCard({
 }) {
   const closeRef = useRef<HTMLButtonElement>(null);
   const cardRef = useRef<HTMLDivElement>(null);
+  // Full-size image preview; mirrored in a ref so the Esc handler sees the latest value.
+  const [zoom, setZoomState] = useState<string | null>(null);
+  const zoomRef = useRef<string | null>(null);
+  const setZoom = useCallback((v: string | null) => {
+    zoomRef.current = v;
+    setZoomState(v);
+  }, []);
+
+  // Closing the overview also drops any open image preview.
+  const closeAll = useCallback(() => {
+    setZoom(null);
+    onClose();
+  }, [onClose, setZoom]);
 
   // Focus the close button when a project opens (and when switching projects).
   useEffect(() => {
@@ -154,11 +202,16 @@ function OverviewCard({
   // Esc or a click outside the card closes it. Clicks on another Overview button just switch projects.
   useEffect(() => {
     if (!open) return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      // Esc closes an open image preview first, then the overview.
+      if (zoomRef.current) setZoom(null);
+      else closeAll();
+    };
     const onDown = (e: PointerEvent) => {
       const t = e.target as Element | null;
-      if (!t || cardRef.current?.contains(t) || t.closest("[data-overview-trigger]")) return;
-      onClose();
+      if (!t || cardRef.current?.contains(t) || t.closest("[data-overview-trigger],[data-overview-lightbox]")) return;
+      closeAll();
     };
     window.addEventListener("keydown", onKey);
     document.addEventListener("pointerdown", onDown);
@@ -166,10 +219,13 @@ function OverviewCard({
       window.removeEventListener("keydown", onKey);
       document.removeEventListener("pointerdown", onDown);
     };
-  }, [open, onClose]);
+  }, [open, closeAll, setZoom]);
 
-  const body = (p?.overviewBody?.trim() || p?.description || "").split(/\n\s*\n/).filter(Boolean);
-  const shots = [p?.image, ...(p?.gallery ?? [])].filter((x): x is string => !!x);
+  const paras = (t?: string) => (t ?? "").split(/\n\s*\n/).map((x) => x.trim()).filter(Boolean);
+  const intro = paras(p?.overviewBody?.trim() || p?.description);
+  const sections = (p?.overviewSections ?? []).filter((x) => x.title?.trim() || x.body?.trim() || x.images?.some(Boolean));
+  const stats = (p?.overviewStats ?? []).filter((x) => x.value?.trim());
+  const gallery = (p?.gallery ?? []).filter(Boolean);
 
   return (
     <div style={column} className="pointer-events-none lg:absolute lg:inset-y-0">
@@ -186,38 +242,97 @@ function OverviewCard({
       >
         <div className="flex items-center justify-between gap-3 border-b border-line px-5 py-3">
           <span className="font-mono text-[0.7rem] uppercase tracking-[0.14em] text-accent">Project overview</span>
-          <button ref={closeRef} type="button" onClick={onClose} className="btn btn-ghost btn-sm" aria-label="Close overview">
+          <button ref={closeRef} type="button" onClick={closeAll} className="btn btn-ghost btn-sm" aria-label="Close overview">
             <X size={14} aria-hidden /> Close
           </button>
         </div>
         {p && (
-          <div className="flex-1 space-y-6 overflow-y-auto overscroll-contain px-5 py-6 sm:px-7">
-            <div>
-              <Meta p={p} />
-              <h3 className="h2 mt-2 text-4xl text-text">{p.title}</h3>
-              <p className="mt-3 text-lg leading-relaxed text-text/85">{p.summary}</p>
-            </div>
-            <TechList tech={p.tech} max={20} />
-            {shots.map((src, i) => (
-              <div key={src + i} className="relative aspect-[16/10] w-full overflow-hidden border border-line bg-surface-2">
-                <SmartImage
-                  src={src}
-                  alt={`${p.title} screenshot ${i + 1}`}
-                  fill
-                  sizes="(min-width: 1024px) 720px, 100vw"
-                  className="object-cover object-top"
-                />
+          <div className="flex-1 overflow-y-auto overscroll-contain px-5 py-6 sm:px-7">
+            <Meta p={p} />
+            <h3 className="h2 mt-2 text-4xl text-text">{p.title}</h3>
+            <p className="mt-3 text-lg leading-relaxed text-text/85">{p.summary}</p>
+
+            {/* Intro: text on the left wrapping around the main screenshot on the right. */}
+            <div className="mt-6 flow-root">
+              {p.image && (
+                <Shots srcs={[p.image]} alt={p.title} side="right" onZoom={setZoom} />
+              )}
+              <div className="space-y-4 leading-relaxed text-text/90">
+                {intro.map((para, i) => (
+                  <p key={i}>{para}</p>
+                ))}
               </div>
-            ))}
-            <div className="space-y-4 leading-relaxed text-text/90">
-              {body.map((para, i) => (
-                <p key={i}>{para}</p>
-              ))}
             </div>
-            <Links p={{ ...p, overview: false }} />
+
+            {stats.length > 0 && (
+              <dl className="mt-6 flex flex-wrap gap-px border border-line bg-line">
+                {stats.map((st, i) => (
+                  <div key={i} className="min-w-0 flex-1 basis-[8rem] bg-surface px-4 py-3">
+                    <dd className="display text-3xl text-accent">{st.value}</dd>
+                    <dt className="mt-1 font-mono text-[0.68rem] uppercase tracking-[0.12em] text-muted">{st.label}</dt>
+                  </div>
+                ))}
+              </dl>
+            )}
+
+            <div className="mt-6">
+              <TechList tech={p.tech} max={20} />
+            </div>
+
+            {/* Feature sections: images alternate right / left, text wraps around them. */}
+            {sections.map((sec, i) => (
+              <section key={i} className="mt-10 flow-root border-t border-line pt-8">
+                <div className="mb-4 flex items-center gap-3">
+                  <span className="grid size-9 shrink-0 place-items-center bg-ink font-mono text-sm font-semibold text-on-ink">
+                    {String(i + 1).padStart(2, "0")}
+                  </span>
+                  {sec.title && <h4 className="h3 text-2xl text-text">{sec.title}</h4>}
+                </div>
+                {sec.images?.some(Boolean) && (
+                  <Shots srcs={sec.images.filter(Boolean)} alt={sec.title || p.title} side={i % 2 === 0 ? "right" : "left"} onZoom={setZoom} />
+                )}
+                <div className="space-y-4 leading-relaxed text-text/90">
+                  {paras(sec.body).map((para, j) => (
+                    <p key={j}>{para}</p>
+                  ))}
+                </div>
+              </section>
+            ))}
+
+            {gallery.length > 0 && (
+              <div className="mt-10 border-t border-line pt-8">
+                <p className="mono-label">More screenshots</p>
+                <div className="mt-4 grid grid-cols-2 gap-3">
+                  {gallery.map((src, i) => (
+                    <ZoomImage key={src + i} src={src} alt={`${p.title} screenshot ${i + 1}`} onZoom={setZoom} />
+                  ))}
+                </div>
+              </div>
+            )}
+
+            <div className="mt-10 border-t border-line pt-6">
+              <Links p={{ ...p, overview: false }} />
+            </div>
           </div>
         )}
       </div>
+      {open &&
+        zoom &&
+        createPortal(
+          <div
+            data-overview-lightbox
+            role="dialog"
+            aria-label="Image preview"
+            onClick={() => setZoom(null)}
+            className="pointer-events-auto fixed inset-0 z-[90] flex cursor-zoom-out items-center justify-center bg-black/85 p-4 sm:p-10"
+          >
+            <SmartImage src={zoom} alt="" width={1600} height={1000} sizes="100vw" className="max-h-full w-auto max-w-full object-contain" />
+            <button type="button" onClick={() => setZoom(null)} className="btn btn-ghost btn-sm absolute right-4 top-4 border-white text-white" aria-label="Close image">
+              <X size={14} aria-hidden /> Close
+            </button>
+          </div>,
+          document.body,
+        )}
     </div>
   );
 }

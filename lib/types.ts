@@ -62,6 +62,17 @@ export type Project = Ordered & {
   overviewBody?: string;
   /** Extra screenshots shown in the overview panel. */
   gallery?: string[];
+  /** Headline numbers for the overview, e.g. { value: "80%", label: "Time saved" }. */
+  overviewStats?: Stat[];
+  /** Feature sections: heading, text and images; images alternate sides and the text wraps around them. */
+  overviewSections?: OverviewSection[];
+};
+
+export type OverviewSection = {
+  title: string;
+  /** Paragraphs separated by blank lines. */
+  body: string;
+  images: string[];
 };
 
 export type GraphGroup = "Skills" | "Tools";

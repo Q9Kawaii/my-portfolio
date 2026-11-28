@@ -346,6 +346,63 @@ export function SelectField({
 }
 
 
+/** Overview sections: heading, text and images each; reorder, add, remove. */
+export function SectionsField({
+  label,
+  value,
+  onChange,
+}: {
+  label: string;
+  value: { title: string; body: string; images: string[] }[];
+  onChange: (v: { title: string; body: string; images: string[] }[]) => void;
+}) {
+  const rows = value ?? [];
+  const set = (i: number, patch: Partial<(typeof rows)[number]>) => onChange(rows.map((r, j) => (j === i ? { ...r, ...patch } : r)));
+  const move = (i: number, by: number) => {
+    const j = i + by;
+    if (j < 0 || j >= rows.length) return;
+    const next = [...rows];
+    [next[i], next[j]] = [next[j], next[i]];
+    onChange(next);
+  };
+  return (
+    <fieldset className="space-y-4">
+      <legend className="mb-1 text-sm font-semibold text-text">{label}</legend>
+      <p className="text-sm text-muted">
+        Each section shows its images beside the text (alternating right and left) with the text wrapping around them.
+      </p>
+      {rows.map((r, i) => (
+        <div key={i} className="space-y-3 border border-line bg-bg p-4">
+          <div className="flex items-center justify-between gap-2">
+            <p className="font-mono text-xs uppercase tracking-wider text-accent">Section {String(i + 1).padStart(2, "0")}</p>
+            <div className="flex gap-1.5">
+              <button type="button" onClick={() => move(i, -1)} disabled={i === 0} className="btn btn-ghost btn-sm disabled:opacity-40" aria-label={`Move section ${i + 1} up`}>
+                ↑
+              </button>
+              <button type="button" onClick={() => move(i, 1)} disabled={i === rows.length - 1} className="btn btn-ghost btn-sm disabled:opacity-40" aria-label={`Move section ${i + 1} down`}>
+                ↓
+              </button>
+              <button type="button" onClick={() => onChange(rows.filter((_, j) => j !== i))} className="btn btn-ghost btn-sm" aria-label={`Remove section ${i + 1}`}>
+                <Trash2 size={14} aria-hidden />
+              </button>
+            </div>
+          </div>
+          <TextField label="Heading" value={r.title} onChange={(v) => set(i, { title: v })} />
+          <AreaField label="Text" help="Blank line between paragraphs" value={r.body} onChange={(v) => set(i, { body: v })} />
+          <GalleryField label="Images" folder="projects" value={r.images ?? []} onChange={(v) => set(i, { images: v })} />
+        </div>
+      ))}
+      <button
+        type="button"
+        onClick={() => onChange([...rows, { title: "", body: "", images: [] }])}
+        className="inline-flex items-center gap-1.5 rounded-lg border border-line px-3 py-1.5 text-sm text-text hover:border-accent"
+      >
+        <Plus size={15} aria-hidden /> Add section
+      </button>
+    </fieldset>
+  );
+}
+
 /** A list of uploaded images: add, replace, remove. */
 export function GalleryField({
   label,

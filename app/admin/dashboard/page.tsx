@@ -6,7 +6,7 @@ import { useCallback, useEffect, useState } from "react";
 import CollectionEditor, { type Notify } from "@/components/admin/CollectionEditor";
 import MessagesPanel from "@/components/admin/MessagesPanel";
 import TestimonialsPanel from "@/components/admin/TestimonialsPanel";
-import { AreaField, GalleryField, LinesField, MediaField, TagsField, TextField, Toggle } from "@/components/admin/fields";
+import { AreaField, GalleryField, LinesField, MediaField, PairsField, SectionsField, TagsField, TextField, Toggle } from "@/components/admin/fields";
 import SettingsEditor from "@/components/admin/SettingsEditor";
 import { useAdmin } from "@/components/admin/useAdmin";
 import ThemeToggle from "@/components/ThemeToggle";
@@ -203,12 +203,26 @@ export default function Dashboard() {
                         {p.overview && (
                           <div className="mt-4 space-y-4">
                             <AreaField
-                              label="Overview text"
-                              help="Blank line between paragraphs. If empty, the Description above is used"
+                              label="Intro text"
+                              help="Shown at the top, wrapping around the project image. Blank line between paragraphs. If empty, the Description above is used"
                               value={p.overviewBody ?? ""}
                               onChange={(v) => up({ overviewBody: v })}
                             />
-                            <GalleryField label="Overview screenshots" folder="projects" value={p.gallery ?? []} onChange={(v) => up({ gallery: v })} />
+                            <PairsField<"value", "label">
+                              label="Stats (optional)"
+                              keys={["value", "label"]}
+                              labels={["Value, e.g. 80%", "Label, e.g. Time saved"]}
+                              value={(p.overviewStats ?? []) as { value: string; label: string }[]}
+                              onChange={(v) => up({ overviewStats: v })}
+                            />
+                            <SectionsField label="Sections" value={p.overviewSections ?? []} onChange={(v) => up({ overviewSections: v })} />
+                            <GalleryField
+                              label="Extra screenshots (optional)"
+                              help="Shown as a gallery at the end of the overview"
+                              folder="projects"
+                              value={p.gallery ?? []}
+                              onChange={(v) => up({ gallery: v })}
+                            />
                           </div>
                         )}
                       </div>
