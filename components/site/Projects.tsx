@@ -338,7 +338,6 @@ function OverviewCard({
 }
 
 export default function Projects({ projects }: { projects: Project[] }) {
-  const [showAll, setShowAll] = useState(false);
   const [active, setActive] = useState<Project | null>(null);
   // Keeps the last project rendered while the card animates closed.
   const [shown, setShown] = useState<Project | null>(null);
@@ -378,13 +377,10 @@ export default function Projects({ projects }: { projects: Project[] }) {
   const visible = projects.filter((p) => !p.hidden);
   if (!visible.length) return null;
 
-  // Featured first; if nothing is featured, start with the first three.
-  const featured = visible.filter((p) => p.featured);
-  const initial = featured.length ? featured : visible.slice(0, 3);
-  const rest = visible.filter((p) => !initial.includes(p));
-  const ordered = [...initial, ...rest];
+  // Every visible project is shown: featured ones first, then the rest.
+  const ordered = [...visible.filter((p) => p.featured), ...visible.filter((p) => !p.featured)];
   const lead = ordered.slice(0, 2);
-  const grid = (showAll ? ordered : initial).slice(2);
+  const grid = ordered.slice(2);
 
   return (
     <Section
@@ -414,14 +410,6 @@ export default function Projects({ projects }: { projects: Project[] }) {
             </li>
           ))}
         </ul>
-      )}
-
-      {rest.length > 0 && (
-        <div className="mt-14 flex justify-center">
-          <button type="button" onClick={() => setShowAll((v) => !v)} aria-expanded={showAll} className="btn btn-ghost">
-            {showAll ? "Show fewer exhibits" : `Show ${rest.length} more exhibits`}
-          </button>
-        </div>
       )}
 
       </div>
