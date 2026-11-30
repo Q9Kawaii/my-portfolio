@@ -7,7 +7,7 @@ import { Section, WRAP } from "@/components/site/ui";
 import { DEMOS } from "@/lib/demos";
 import { getApprovedTestimonials } from "@/lib/testimonials-server";
 import { WhatsAppIcon } from "@/components/site/WhatsAppButton";
-import { PLANS, PROCESS, SECURITY_AUDIT, SERVICE_AREAS, SERVICES_CONTACT, inr, whatsappLink } from "@/lib/services";
+import { FAQ, PLANS, PROCESS, SECURITY_AUDIT, SERVICE_AREAS, SERVICES_CONTACT, inr, whatsappLink } from "@/lib/services";
 
 export const metadata: Metadata = {
   title: "Freelance Services",
@@ -217,6 +217,30 @@ export default async function ServicesPage() {
             </li>
           ))}
         </ol>
+      </Section>
+
+      <Section id="faq" eyebrow="FAQ" title="Common questions">
+        <div className="max-w-[75ch] divide-y divide-line border-y border-line">
+          {FAQ.map((f) => (
+            <details key={f.q} className="group py-4">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-text marker:hidden">
+                <h3 className="text-base">{f.q}</h3>
+                <span aria-hidden className="text-accent transition-transform group-open:rotate-45">+</span>
+              </summary>
+              <p className="mt-3 leading-relaxed text-muted">{f.a}</p>
+            </details>
+          ))}
+        </div>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              "@context": "https://schema.org",
+              "@type": "FAQPage",
+              mainEntity: FAQ.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
+            }).replace(/</g, "\\u003c"),
+          }}
+        />
       </Section>
 
       <section className={`${WRAP} pb-24`}>

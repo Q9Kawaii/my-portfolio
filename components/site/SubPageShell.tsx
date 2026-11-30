@@ -1,6 +1,8 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import ThemeToggle from "../ThemeToggle";
+import AuthorBio from "./AuthorBio";
+import Breadcrumbs from "./Breadcrumbs";
 import { WRAP } from "./ui";
 
 /** Header and footer for standalone pages (lab, demos): logo home, one back link, theme switch. */
@@ -32,7 +34,9 @@ export default function SubPageShell({
           </div>
         </nav>
       </header>
+      <Breadcrumbs />
       <main id="main">{children}</main>
+      <AuthorBio />
       <footer className="border-t border-line">
         <div className={`${WRAP} flex flex-col gap-3 py-8 font-mono text-[0.68rem] uppercase tracking-[0.12em] text-muted sm:flex-row sm:items-center sm:justify-between`}>
           <p>

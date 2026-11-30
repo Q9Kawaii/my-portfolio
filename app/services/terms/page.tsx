@@ -2,7 +2,12 @@ import type { Metadata } from "next";
 import { SERVICES_CONTACT as C } from "@/lib/services";
 import { P, PolicyPage } from "../PolicyPage";
 
-export const metadata: Metadata = { title: "Terms and Conditions", alternates: { canonical: "/services/terms" } };
+export const metadata: Metadata = {
+  title: "Terms and Conditions",
+  description:
+    "Terms and conditions for freelance web development, software and security services by Yash Dingar: scope, payment, delivery and ownership.",
+  alternates: { canonical: "/services/terms" },
+};
 
 export default function TermsPage() {
   return (

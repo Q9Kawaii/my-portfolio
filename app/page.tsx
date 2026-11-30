@@ -7,9 +7,12 @@ import Hero from "@/components/site/Hero";
 import Intro, { introBootScript } from "@/components/site/Intro";
 import Navbar from "@/components/site/Navbar";
 import Projects from "@/components/site/Projects";
+import type { Metadata } from "next";
 import Testimonials from "@/components/site/Testimonials";
 import { getContent } from "@/lib/content";
 import { getApprovedTestimonials } from "@/lib/testimonials-server";
+
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 // Rebuilt at most every 10 minutes, and immediately when the admin saves (see /api/revalidate).
 export const revalidate = 600;
@@ -26,6 +29,11 @@ export default async function HomePage() {
     name: settings.name,
     jobTitle: settings.role,
     url: "https://www.yashdingar.in",
+    image: settings.avatar ? new URL(settings.avatar, "https://www.yashdingar.in").href : undefined,
+    description: settings.headline,
+    email: settings.email ? `mailto:${settings.email}` : undefined,
+    alumniOf: { "@type": "CollegeOrUniversity", name: "SRM Institute of Science and Technology" },
+    knowsAbout: skills.flatMap((g) => g.items).slice(0, 30),
     sameAs: Object.values(settings.socials).filter(Boolean),
   };
 

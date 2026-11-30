@@ -4,6 +4,8 @@ import { P, PolicyPage } from "../PolicyPage";
 
 export const metadata: Metadata = {
   title: "Shipping and Delivery Policy",
+  description:
+    "Delivery policy for Yash Dingar's freelance services: digital-only delivery by email or live link, timelines and delays.",
   alternates: { canonical: "/services/delivery" },
 };
 
