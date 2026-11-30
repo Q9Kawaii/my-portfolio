@@ -24,6 +24,8 @@ export const metadata: Metadata = {
   },
   description:
     "Portfolio of Yash Dingar, a full-stack and security engineer building secure, scalable web platforms with Next.js, Angular and Firebase.",
+  authors: [{ name: "Yash Dingar", url: SITE_URL }],
+  creator: "Yash Dingar",
   openGraph: {
     type: "website",
     url: SITE_URL,

@@ -1,5 +1,7 @@
 import Link from "next/link";
 import ThemeToggle from "@/components/ThemeToggle";
+import AuthorBio from "@/components/site/AuthorBio";
+import Breadcrumbs from "@/components/site/Breadcrumbs";
 import WhatsAppButton from "@/components/site/WhatsAppButton";
 import { WRAP } from "@/components/site/ui";
 import { POLICY_LINKS, SERVICES_CONTACT } from "@/lib/services";
@@ -24,7 +26,9 @@ export default function ServicesLayout({ children }: { children: React.ReactNode
           </div>
         </nav>
       </header>
+      <Breadcrumbs />
       <main id="main">{children}</main>
+      <AuthorBio />
       <footer className="border-t border-line">
         <div className={`${WRAP} flex flex-col gap-4 py-10 text-sm text-muted sm:flex-row sm:items-center sm:justify-between`}>
           <p>

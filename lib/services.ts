@@ -104,3 +104,31 @@ export const POLICY_LINKS = [
 ];
 
 export const inr = (n: number) => `₹${n.toLocaleString("en-IN")}`;
+
+/** Common questions, shown on /services and published as FAQPage structured data. Keep answers in line with the plans and policies. */
+export const FAQ = [
+  {
+    q: "How much does a website cost?",
+    a: "A business, portfolio or landing website of up to 5 pages costs ₹4,999 and is delivered in 7–10 days. Web applications with logins and an admin dashboard start at ₹14,999, and small fixes are ₹499 per task.",
+  },
+  {
+    q: "How long does a project take?",
+    a: "Fixes take 1–3 days, websites 7–10 days, custom software 1–2 weeks and web applications 2–4 weeks. You get the exact timeline in writing with your quote.",
+  },
+  {
+    q: "How do I pay?",
+    a: "After we agree on the scope and a fixed price, you pay securely through Razorpay using UPI, cards or netbanking.",
+  },
+  {
+    q: "Can I get a refund?",
+    a: "Yes. If you cancel before work starts you get a full refund. If the delivered work doesn't match what was agreed in writing, email me within 3 days of delivery. Approved refunds reach your original payment method in 5–7 working days.",
+  },
+  {
+    q: "Can you check my existing website or app for security problems?",
+    a: "Yes. The security check-up reviews headers, logins, access control, injection and XSS, database rules and exposed secrets. You get a plain-language report ranked by risk, step-by-step fixes and a free re-check. I only test systems you own, with your written permission.",
+  },
+  {
+    q: "Do you work with clients outside India?",
+    a: "Yes. All work is delivered online, by email or as a live link, so I can work with you remotely wherever you are.",
+  },
+];

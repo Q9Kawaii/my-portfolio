@@ -2,7 +2,12 @@ import type { Metadata } from "next";
 import { SERVICES_CONTACT as C } from "@/lib/services";
 import { P, PolicyPage } from "../PolicyPage";
 
-export const metadata: Metadata = { title: "Privacy Policy", alternates: { canonical: "/services/privacy" } };
+export const metadata: Metadata = {
+  title: "Privacy Policy",
+  description:
+    "How Yash Dingar collects, uses and protects the personal details you share when you enquire about or pay for freelance services.",
+  alternates: { canonical: "/services/privacy" },
+};
 
 export default function PrivacyPage() {
   return (

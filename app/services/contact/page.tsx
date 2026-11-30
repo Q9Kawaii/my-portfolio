@@ -2,7 +2,12 @@ import type { Metadata } from "next";
 import { SERVICES_CONTACT as C } from "@/lib/services";
 import { PolicyPage } from "../PolicyPage";
 
-export const metadata: Metadata = { title: "Contact", alternates: { canonical: "/services/contact" } };
+export const metadata: Metadata = {
+  title: "Contact",
+  description:
+    "Contact Yash Dingar about freelance websites, web apps, custom software or a security check-up, by email or WhatsApp.",
+  alternates: { canonical: "/services/contact" },
+};
 
 export default function ServicesContactPage() {
   return (

@@ -4,6 +4,8 @@ import { P, PolicyPage } from "../PolicyPage";
 
 export const metadata: Metadata = {
   title: "Refund and Cancellation Policy",
+  description:
+    "Cancellation and refund policy for Yash Dingar's freelance services: full refunds before work starts, and how refunds are processed.",
   alternates: { canonical: "/services/refund" },
 };
 
