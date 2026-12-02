@@ -6,6 +6,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const base = "https://www.yashdingar.in";
   return [
     { url: base, changeFrequency: "monthly", priority: 1 },
+    { url: `${base}/links`, changeFrequency: "monthly", priority: 0.5 },
     { url: `${base}/lab`, changeFrequency: "monthly", priority: 0.7 },
     ...LAB_EXHIBITS.map((e) => ({ url: `${base}/lab/${e.slug}`, changeFrequency: "monthly" as const, priority: 0.5 })),
     { url: `${base}/services`, changeFrequency: "monthly", priority: 0.6 },
