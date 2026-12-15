@@ -209,7 +209,7 @@ export const defaultContent: PortfolioContent = {
   ],
 
   skills: [
-    { id: "languages", graphGroup: "Skills", order: 1, name: "Languages", items: ["TypeScript", "JavaScript", "Python", "Java", "C", "C++", "SQL"] },
+    { id: "languages", graphGroup: "Skills", order: 1, name: "Languages", items: ["TypeScript", "JavaScript", "Python", "Java", "SQL"] },
     { id: "frontend", graphGroup: "Skills", order: 2, name: "Frontend", items: ["React", "Next.js", "Angular", "Tailwind CSS", "Framer Motion"] },
     {
       id: "backend", graphGroup: "Tools",
@@ -281,7 +281,7 @@ export const defaultContent: PortfolioContent = {
   education: [
     {
       id: "srmist",
-      tags: ["Data Structures & Algorithms", "OOP", "DBMS", "Operating Systems", "Computer Networks", "Java", "C", "C++"],
+      tags: ["Data Structures & Algorithms", "OOP", "DBMS", "Operating Systems", "Computer Networks", "Java"],
       order: 1,
       degree: "B.Tech, Computer Science and Engineering",
       institution: "SRM Institute of Science and Technology, Kattankulathur",
