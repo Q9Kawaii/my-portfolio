@@ -22,7 +22,7 @@ export default function TermsPage() {
         me directly, based on a written quote or agreement that sets out the scope, price and timeline.
       </P>
       <P h="2. Payments">
-        Payments are processed by Razorpay through UPI, cards, netbanking or wallets. I do not see or store your card or bank
+        Payments are processed by Razorpay through UPI, cards, netbanking or wallets, or by PayPal in USD for clients outside India. I do not see or store your card or bank
         details. Please pay only after we have agreed on the scope in writing, and only from funds you are legally allowed to
         use.
       </P>

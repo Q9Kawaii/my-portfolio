@@ -2,6 +2,7 @@ import { Check, Mail, ShieldCheck } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import CopyEmailButton from "@/components/site/CopyEmailButton";
+import PayPalPay from "@/components/site/PayPalPay";
 import Testimonials from "@/components/site/Testimonials";
 import { Section, WRAP } from "@/components/site/ui";
 import { DEMOS } from "@/lib/demos";
@@ -96,7 +97,7 @@ export default async function ServicesPage() {
                   </li>
                 ))}
               </ul>
-              <div className="mt-auto pt-6">
+              <div className="mt-auto flex flex-col gap-2 pt-6">
                 {p.payUrl ? (
                   <a href={p.payUrl} className={`btn btn-sm w-full ${p.featured ? "btn-primary" : "btn-ghost"}`}>
                     Pay {inr(p.price)}
@@ -106,13 +107,14 @@ export default async function ServicesPage() {
                     Ask for a quote
                   </a>
                 )}
+                {p.paypalUrl && p.usd ? <PayPalPay url={p.paypalUrl} usd={p.usd} /> : null}
               </div>
             </div>
           ))}
         </div>
         <p className="mt-8 max-w-[70ch] text-sm leading-relaxed text-muted">
-          All prices in INR. Please pay only after we&apos;ve agreed on the scope in writing. Payments are processed
-          securely by Razorpay. By paying you agree to the <Link href="/services/terms" className="text-accent underline underline-offset-4">Terms</Link>,{" "}
+          All prices in INR. Clients outside India can pay the USD equivalent with PayPal. Please pay only after we&apos;ve agreed
+          on the scope in writing. Payments are processed securely by Razorpay (UPI, cards, netbanking) or PayPal. By paying you agree to the <Link href="/services/terms" className="text-accent underline underline-offset-4">Terms</Link>,{" "}
           <Link href="/services/refund" className="text-accent underline underline-offset-4">Refund Policy</Link> and{" "}
           <Link href="/services/privacy" className="text-accent underline underline-offset-4">Privacy Policy</Link>.
         </p>
