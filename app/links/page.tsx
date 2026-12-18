@@ -1,6 +1,7 @@
 import { ArrowUpRight, Briefcase, Gamepad2, Github, Instagram, Linkedin, ShieldCheck, Twitter, type LucideIcon } from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
+import LinkStats from "@/components/site/LinkStats";
 import ThemeToggle from "@/components/ThemeToggle";
 import { getContent } from "@/lib/content";
 
@@ -102,6 +103,7 @@ export default async function LinksPage() {
           <p className="mt-8 text-center font-mono text-[0.68rem] uppercase tracking-[0.12em] text-muted">
             © {new Date().getFullYear()} {s.name}
           </p>
+          <LinkStats />
         </footer>
       </div>
     </main>

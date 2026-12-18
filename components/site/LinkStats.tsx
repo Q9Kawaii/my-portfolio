@@ -1,0 +1,87 @@
+"use client";
+
+import { useEffect, useState } from "react";
+
+type Stats = { live: number; week: number; month: number; year: number; unique: number };
+
+const ID_KEY = "yd-visitor";
+const VIEWED_KEY = "yd-links-viewed";
+const PING_MS = 45_000;
+
+/** A random id that lives only in this browser. It holds no personal data. */
+function visitorId() {
+  try {
+    let id = localStorage.getItem(ID_KEY);
+    if (!id) {
+      id = crypto.randomUUID();
+      localStorage.setItem(ID_KEY, id);
+    }
+    return id;
+  } catch {
+    return crypto.randomUUID(); // storage blocked: counts as a new visitor each load
+  }
+}
+
+/** One small line of visit counts: people here now, last 7 days, this month, this year, unique visitors. */
+export default function LinkStats() {
+  const [stats, setStats] = useState<Stats | null>(null);
+
+  useEffect(() => {
+    const id = visitorId();
+    let first = true;
+    const loadStats = () =>
+      fetch("/api/links/stats", { cache: "no-store" })
+        .then((r) => (r.ok ? (r.json() as Promise<Stats>) : null))
+        .then((s) => s && setStats(s))
+        .catch(() => {});
+    const ping = () => {
+      if (document.visibilityState !== "visible") return Promise.resolve();
+      let view = false;
+      if (first) {
+        try {
+          view = !sessionStorage.getItem(VIEWED_KEY); // one view per browser session
+          if (view) sessionStorage.setItem(VIEWED_KEY, "1");
+        } catch {
+          view = true;
+        }
+        first = false;
+      }
+      return fetch("/api/links/visit", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id, view }),
+        keepalive: true,
+      })
+        .then(() => loadStats())
+        .catch(() => {});
+    };
+    ping();
+    const timer = setInterval(ping, PING_MS);
+    return () => clearInterval(timer);
+  }, []);
+
+  const n = (v?: number) => (stats && v !== undefined ? v.toLocaleString("en-IN") : "–");
+  const items: [string, string][] = [
+    [n(stats?.week), "7 days"],
+    [n(stats?.month), "month"],
+    [n(stats?.year), "year"],
+    [n(stats?.unique), "unique"],
+  ];
+
+  return (
+    <p
+      aria-label="Visit counts"
+      className="mt-4 flex min-h-4 flex-wrap items-center justify-center gap-x-3 gap-y-1 font-mono text-[0.6rem] uppercase tracking-[0.1em] text-muted/80"
+    >
+      <span className="inline-flex items-center gap-1.5">
+        <span aria-hidden className="size-1.5 rounded-full bg-accent motion-safe:animate-pulse" />
+        <b className="font-medium text-text">{n(stats?.live)}</b> live
+      </span>
+      {items.map(([value, label]) => (
+        <span key={label}>
+          <b className="font-medium text-text">{value}</b> {label}
+        </span>
+      ))}
+    </p>
+  );
+}
