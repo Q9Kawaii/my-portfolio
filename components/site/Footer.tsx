@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { SiteSettings } from "@/lib/types";
 import { WRAP } from "./ui";
+import LinkStats from "./LinkStats";
 
 /** Quiet sign-off: one thin rule and a single mono line. */
 export default function Footer({ s }: { s: SiteSettings }) {
@@ -8,7 +9,7 @@ export default function Footer({ s }: { s: SiteSettings }) {
     <footer className="border-t border-line">
       {/* Phones: extra bottom room so the fixed tab bar never covers the last line. */}
       <div
-        className={`${WRAP} flex flex-col items-start justify-between gap-3 pb-[calc(5rem+env(safe-area-inset-bottom))] pt-8 font-mono text-[0.68rem] uppercase tracking-[0.12em] text-muted sm:flex-row sm:items-center md:pb-8`}
+        className={`${WRAP} flex flex-col items-start justify-between gap-3 pb-3 pt-8 font-mono text-[0.68rem] uppercase tracking-[0.12em] text-muted sm:flex-row sm:items-center`}
       >
         <p>
           © {new Date().getFullYear()} {s.name} <span aria-hidden className="mx-1.5 text-line">/</span> End of file
@@ -27,6 +28,9 @@ export default function Footer({ s }: { s: SiteSettings }) {
             Back to top ↑
           </a>
         </div>
+      </div>
+      <div className={`${WRAP} -mt-1 pb-[calc(5rem+env(safe-area-inset-bottom))] md:pb-8`}>
+        <LinkStats className="justify-start" />
       </div>
     </footer>
   );

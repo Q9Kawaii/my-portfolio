@@ -23,7 +23,7 @@ function visitorId() {
 }
 
 /** One small line of visit counts: people here now, last 7 days, this month, this year, unique visitors. */
-export default function LinkStats() {
+export default function LinkStats({ className = "mt-4 justify-center" }: { className?: string }) {
   const [stats, setStats] = useState<Stats | null>(null);
 
   useEffect(() => {
@@ -71,7 +71,7 @@ export default function LinkStats() {
   return (
     <p
       aria-label="Visit counts"
-      className="mt-4 flex min-h-4 flex-wrap items-center justify-center gap-x-3 gap-y-1 font-mono text-[0.6rem] uppercase tracking-[0.1em] text-muted/80"
+      className={`${className} flex min-h-4 flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[0.6rem] uppercase tracking-[0.1em] text-muted/80`}
     >
       <span className="inline-flex items-center gap-1.5">
         <span aria-hidden className="size-1.5 rounded-full bg-accent motion-safe:animate-pulse" />
