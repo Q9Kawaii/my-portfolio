@@ -36,6 +36,8 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image", creator: "@q9kawaii" },
   // Google Search Console ownership of https://www.yashdingar.in/ (HTML tag method). Keep it so the property stays verified.
   verification: { google: "tx9B6UPcAiYJGrzPgtXHyEUmE-msELfRHEUVaJLeRZY" },
+  // AdSense ownership check only (no ad script on this site, so no ads show here).
+  other: { "google-adsense-account": "ca-pub-1465706555693818" },
   // Pixel "YD" tab icon in each theme's colours; ThemeToggle keeps it in sync with the site toggle.
   // The plain PNG (and app/favicon.ico) are for Google Search and other crawlers, which
   // need an unconditional icon that's a multiple of 48px.
