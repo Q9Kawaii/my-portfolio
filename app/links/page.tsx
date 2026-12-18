@@ -1,4 +1,4 @@
-import { ArrowUpRight, Briefcase, Github, Instagram, Linkedin, ShieldCheck, Twitter, type LucideIcon } from "lucide-react";
+import { ArrowUpRight, Briefcase, Gamepad2, Github, Instagram, Linkedin, ShieldCheck, Twitter, type LucideIcon } from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import ThemeToggle from "@/components/ThemeToggle";
@@ -12,6 +12,16 @@ export const metadata: Metadata = {
 
 // Rebuilt at most every 10 minutes, and immediately when the admin saves (see /api/revalidate).
 export const revalidate = 600;
+
+/** Other things I've built, listed in the footer. */
+const OTHER_PRODUCTS = [
+  {
+    label: "Steam Game Recommender",
+    href: "https://steam.yashdingar.in/",
+    note: "The best Steam sale picks for your taste",
+    Icon: Gamepad2,
+  },
+];
 
 type Item = { label: string; href: string; Icon: LucideIcon; external?: boolean; note?: string };
 
@@ -68,9 +78,31 @@ export default async function LinksPage() {
           ))}
         </ul>
 
-        <p className="mt-10 font-mono text-[0.68rem] uppercase tracking-[0.12em] text-muted">
-          © {new Date().getFullYear()} {s.name}
-        </p>
+        <footer className="mt-12 border-t border-line pt-6 text-left">
+          <h2 className="mono-label">Other products</h2>
+          <ul className="mt-4 space-y-3">
+            {OTHER_PRODUCTS.map(({ label, href, note, Icon }) => (
+              <li key={href}>
+                <a
+                  href={href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="card card-hover group flex min-h-14 items-center gap-4 px-4 py-3"
+                >
+                  <Icon size={20} aria-hidden className="shrink-0 text-accent" />
+                  <span className="min-w-0 flex-1">
+                    <span className="block font-semibold text-text">{label}</span>
+                    <span className="block text-sm text-muted">{note}</span>
+                  </span>
+                  <ArrowUpRight size={16} aria-hidden className="shrink-0 text-muted transition-colors group-hover:text-accent" />
+                </a>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-8 text-center font-mono text-[0.68rem] uppercase tracking-[0.12em] text-muted">
+            © {new Date().getFullYear()} {s.name}
+          </p>
+        </footer>
       </div>
     </main>
   );
