@@ -18,7 +18,7 @@ export default function PrivacyPage() {
       </p>
       <P h="1. Information I collect">
         Your name, email address, phone number and project details that you share with me. Payment details (UPI ID, card or
-        bank details) are handled by Razorpay and your bank; I do not store them.
+        bank details) are handled by Razorpay (or PayPal, for USD payments) and your bank; I do not store them.
       </P>
       <P h="2. How I use it">
         Only to reply to enquiries, prepare quotes, deliver the agreed work, confirm payments, process refunds and meet legal

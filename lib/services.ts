@@ -23,6 +23,9 @@ export type Plan = {
   features: string[];
   /** Razorpay Payment Page for exactly `price`. Empty hides the pay button. */
   payUrl: string;
+  /** Same service priced in USD, paid through a PayPal payment link. Shown only to visitors outside India. */
+  usd?: number;
+  paypalUrl?: string;
   featured?: boolean;
 };
 
@@ -35,6 +38,8 @@ export const PLANS: Plan[] = [
     unit: "/ task",
     features: ["Bug fixes & small edits", "Content updates", "Delivered in 1–3 days"],
     payUrl: "https://rzp.io/rzp/yashdingar-fix",
+    usd: 9,
+    paypalUrl: "https://www.paypal.com/ncp/payment/NM62Y586D27KE",
   },
   {
     id: "website",
@@ -43,6 +48,8 @@ export const PLANS: Plan[] = [
     price: 4999,
     features: ["Up to 5 pages", "Mobile-friendly design", "Contact form & hosting setup", "Delivered in 7–10 days"],
     payUrl: "https://rzp.io/rzp/yashdingar-website",
+    usd: 59,
+    paypalUrl: "https://www.paypal.com/ncp/payment/W9725BUZ63A2S",
     featured: true,
   },
   {
@@ -52,6 +59,8 @@ export const PLANS: Plan[] = [
     price: 7999,
     features: ["Data processing & automation", "Integrations with your tools", "Delivered in 1–2 weeks"],
     payUrl: "https://rzp.io/rzp/yashdingar-software",
+    usd: 95,
+    paypalUrl: "https://www.paypal.com/ncp/payment/3S33LKWMJRA3N",
   },
   {
     id: "webapp",
@@ -60,6 +69,8 @@ export const PLANS: Plan[] = [
     price: 14999,
     features: ["User login & database", "Admin dashboard", "Delivered in 2–4 weeks"],
     payUrl: "https://rzp.io/rzp/yashdingar-webapp",
+    usd: 179,
+    paypalUrl: "https://www.paypal.com/ncp/payment/5J4P8CWE8ZUC6",
   },
 ];
 
@@ -91,7 +102,7 @@ export const SECURITY_AUDIT = {
 export const PROCESS = [
   { title: "Discuss", description: "Tell me what you need over email. I'll ask the right questions." },
   { title: "Quote", description: "You get a fixed price, scope and timeline in writing." },
-  { title: "Pay", description: "Pay the agreed amount securely through Razorpay (UPI, cards, netbanking)." },
+  { title: "Pay", description: "Pay the agreed amount securely through Razorpay (UPI, cards, netbanking) or PayPal (USD)." },
   { title: "Deliver", description: "I build it, share progress, and deliver files or a live link." },
 ];
 
@@ -117,7 +128,7 @@ export const FAQ = [
   },
   {
     q: "How do I pay?",
-    a: "After we agree on the scope and a fixed price, you pay securely through Razorpay using UPI, cards or netbanking.",
+    a: "After we agree on the scope and a fixed price, you pay securely through Razorpay using UPI, cards or netbanking. Clients outside India can pay the USD equivalent through PayPal.",
   },
   {
     q: "Can I get a refund?",
