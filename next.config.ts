@@ -45,6 +45,14 @@ const nextConfig: NextConfig = {
     // Old CV location, still linked from the previous site and elsewhere.
     return [{ source: "/images/stock/cv.pdf", destination: "/cv/yash-dingar-resume.pdf", permanent: false }];
   },
+  async rewrites() {
+    // Tech Brief is a separate app on Cloudflare Workers, served here under /news.
+    const news = "https://tech-brief.yashdingar17.workers.dev/news";
+    return [
+      { source: "/news", destination: news },
+      { source: "/news/:path*", destination: `${news}/:path*` },
+    ];
+  },
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },
