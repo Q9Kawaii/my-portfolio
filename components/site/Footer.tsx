@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { MAIN_LINKS, PRODUCT_LINKS } from "@/lib/footer-links";
 import type { SiteSettings } from "@/lib/types";
 import { WRAP } from "./ui";
 import LinkStats from "./LinkStats";
@@ -15,15 +16,11 @@ export default function Footer({ s }: { s: SiteSettings }) {
           © {new Date().getFullYear()} {s.name} <span aria-hidden className="mx-1.5 text-line">/</span> End of file
         </p>
         <div className="-ml-2 flex items-center gap-2 sm:ml-0">
-          <Link href="/lab" className="link-draw px-2 py-2.5 hover:text-text">
-            Security lab
-          </Link>
-          <Link href="/services" className="link-draw px-2 py-2.5 hover:text-text">
-            Services
-          </Link>
-          <Link href="/demos" className="link-draw px-2 py-2.5 hover:text-text">
-            Demos
-          </Link>
+          {MAIN_LINKS.map((l) => (
+            <Link key={l.href} href={l.href} className="link-draw px-2 py-2.5 hover:text-text">
+              {l.label}
+            </Link>
+          ))}
           <a href="#top" className="link-draw px-2 py-2.5 hover:text-text">
             Back to top ↑
           </a>
@@ -32,21 +29,19 @@ export default function Footer({ s }: { s: SiteSettings }) {
       <nav aria-label="Products" className={`${WRAP} pb-3 font-mono text-[0.68rem] uppercase tracking-[0.12em] text-muted`}>
         <p className="inline-block border-b border-text pb-0.5 font-semibold text-text">Products</p>
         <ul className="-ml-2 mt-1 flex flex-col">
-          <li>
-            <Link href="/notes" className="link-draw inline-block px-2 py-2 hover:text-text">
-              Notes
-            </Link>
-          </li>
-          <li>
-            <Link href="/news" className="link-draw inline-block px-2 py-2 hover:text-text">
-              Update yourself
-            </Link>
-          </li>
-          <li>
-            <a href="https://steam.yashdingar.in" className="link-draw inline-block px-2 py-2 hover:text-text">
-              Games to buy
-            </a>
-          </li>
+          {PRODUCT_LINKS.map((l) => (
+            <li key={l.href}>
+              {l.external ? (
+                <a href={l.href} className="link-draw inline-block px-2 py-2 hover:text-text">
+                  {l.label}
+                </a>
+              ) : (
+                <Link href={l.href} className="link-draw inline-block px-2 py-2 hover:text-text">
+                  {l.label}
+                </Link>
+              )}
+            </li>
+          ))}
         </ul>
       </nav>
       <div className={`${WRAP} -mt-1 pb-[calc(5rem+env(safe-area-inset-bottom))] md:pb-8`}>
