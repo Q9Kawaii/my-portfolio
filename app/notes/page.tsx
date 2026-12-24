@@ -1,6 +1,5 @@
 import { Download, FileText } from "lucide-react";
 import type { Metadata } from "next";
-import LinkStats from "@/components/site/LinkStats";
 import { WRAP } from "@/components/site/ui";
 import { formatSize } from "@/lib/notes";
 import { getPublicNotes } from "@/lib/notes-server";
@@ -77,7 +76,6 @@ export default async function NotesPage() {
             </div>
           ))
         )}
-        <LinkStats className="mt-14 justify-center" />
       </section>
     </>
   );

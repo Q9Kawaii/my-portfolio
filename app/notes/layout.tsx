@@ -1,5 +1,12 @@
+import Footer from "@/components/site/Footer";
 import SubPageShell from "@/components/site/SubPageShell";
+import { getContent } from "@/lib/content";
 
-export default function NotesLayout({ children }: { children: React.ReactNode }) {
-  return <SubPageShell section="Study notes">{children}</SubPageShell>;
+export default async function NotesLayout({ children }: { children: React.ReactNode }) {
+  const { settings } = await getContent();
+  return (
+    <SubPageShell section="Study notes" footer={<Footer s={settings} />}>
+      {children}
+    </SubPageShell>
+  );
 }

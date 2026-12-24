@@ -10,12 +10,15 @@ export default function SubPageShell({
   section,
   backHref = "/",
   backLabel = "Portfolio",
+  footer,
   children,
 }: {
   /** Mono label shown next to the logo, e.g. "Security lab". */
   section: string;
   backHref?: string;
   backLabel?: string;
+  /** Replaces the default footer, e.g. with the main site footer. */
+  footer?: ReactNode;
   children: ReactNode;
 }) {
   return (
@@ -37,6 +40,7 @@ export default function SubPageShell({
       <Breadcrumbs />
       <main id="main">{children}</main>
       <AuthorBio />
+      {footer ?? (
       <footer className="border-t border-line">
         <div className={`${WRAP} flex flex-col gap-3 py-8 font-mono text-[0.68rem] uppercase tracking-[0.12em] text-muted sm:flex-row sm:items-center sm:justify-between`}>
           <p>
@@ -47,6 +51,7 @@ export default function SubPageShell({
           </Link>
         </div>
       </footer>
+      )}
     </>
   );
 }
