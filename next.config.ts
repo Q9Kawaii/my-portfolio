@@ -48,7 +48,15 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },
-      { source: "/((?!admin).*)", headers: publicHeaders },
+      { source: "/((?!admin|api/cert).*)", headers: publicHeaders },
+      // Stored certificates are framed by our own full-screen viewer, so allow same-origin framing only.
+      {
+        source: "/api/cert/:id",
+        headers: [
+          { key: "Content-Security-Policy", value: "frame-ancestors 'self'" },
+          { key: "X-Frame-Options", value: "SAMEORIGIN" },
+        ],
+      },
       {
         source: "/admin/:path*",
         headers: [
