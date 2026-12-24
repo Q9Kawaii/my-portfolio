@@ -24,6 +24,9 @@ export default function Footer({ s }: { s: SiteSettings }) {
           <Link href="/demos" className="link-draw px-2 py-2.5 hover:text-text">
             Demos
           </Link>
+          <Link href="/notes" className="link-draw px-2 py-2.5 hover:text-text">
+            Notes
+          </Link>
           <a href="#top" className="link-draw px-2 py-2.5 hover:text-text">
             Back to top ↑
           </a>

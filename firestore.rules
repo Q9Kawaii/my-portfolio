@@ -41,6 +41,14 @@ service cloud.firestore {
       allow read, write: if false;
     }
 
+    // Study notes and their categories: written and read only through /api/notes (Admin SDK).
+    match /notes/{docId} {
+      allow read, write: if false;
+    }
+    match /noteCategories/{docId} {
+      allow read, write: if false;
+    }
+
     // Admin-only data, e.g. the phone number while it is hidden from the public site.
     match /portfolioPrivate/{docId} {
       allow read, write: if isAdmin();

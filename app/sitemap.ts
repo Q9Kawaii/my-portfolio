@@ -9,6 +9,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${base}/links`, changeFrequency: "monthly", priority: 0.5 },
     { url: `${base}/lab`, changeFrequency: "monthly", priority: 0.7 },
     ...LAB_EXHIBITS.map((e) => ({ url: `${base}/lab/${e.slug}`, changeFrequency: "monthly" as const, priority: 0.5 })),
+    { url: `${base}/notes`, changeFrequency: "weekly", priority: 0.6 },
     { url: `${base}/services`, changeFrequency: "monthly", priority: 0.6 },
     { url: `${base}/demos`, changeFrequency: "monthly", priority: 0.5 },
     ...DEMOS.map((d) => ({ url: `${base}/demos/${d.slug}`, changeFrequency: "monthly" as const, priority: 0.4 })),

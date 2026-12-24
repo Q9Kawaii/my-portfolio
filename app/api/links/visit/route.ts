@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { recordVisit } from "@/lib/link-stats";
+import { getLinkStats, recordVisit } from "@/lib/link-stats";
 import { clientIp, createRateLimiter } from "@/lib/rate-limit";
 
 // Public beacon from the /links page: "this browser is here" (and, once per session, "this is a new visit").
@@ -19,7 +19,9 @@ export async function POST(req: Request) {
   if (limited(clientIp(req))) return NextResponse.json({ ok: false }, { status: 429 });
   try {
     const ok = await recordVisit(body.id, body.view === true);
-    return NextResponse.json({ ok }, { status: ok ? 200 : 503 });
+    // Send the fresh numbers back in the same response: one round trip, and never a stale edge-cached copy.
+    const stats = ok ? await getLinkStats().catch(() => null) : null;
+    return NextResponse.json({ ok, stats }, { status: ok ? 200 : 503, headers: { "Cache-Control": "no-store" } });
   } catch (err) {
     console.error("[links] visit failed:", err);
     return NextResponse.json({ ok: false }, { status: 500 });
