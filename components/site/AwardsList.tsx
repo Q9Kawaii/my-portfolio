@@ -35,7 +35,17 @@ function Viewer({ award, onClose }: { award: Award; onClose: () => void }) {
   }, [onClose]);
 
   return (
-    <div role="dialog" aria-modal="true" aria-label={award.title} className="fixed inset-0 z-[1000] flex flex-col bg-black">
+    <div
+      className="fixed inset-0 z-[1000] flex items-center justify-center bg-black/55 p-4 backdrop-blur-md sm:p-8"
+      onClick={onClose}
+    >
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label={award.title}
+      onClick={(e) => e.stopPropagation()}
+      className="flex h-[min(82vh,860px)] w-full max-w-4xl flex-col overflow-hidden border border-white/15 bg-neutral-900 shadow-2xl"
+    >
       <div className="flex items-center gap-3 border-b border-white/10 px-4 py-3 text-white">
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-semibold">{award.title}</p>
@@ -58,19 +68,19 @@ function Viewer({ award, onClose }: { award: Award; onClose: () => void }) {
           <X size={18} aria-hidden />
         </button>
       </div>
-      <div className="min-h-0 flex-1" onClick={v.type === "image" ? onClose : undefined}>
+      <div className="min-h-0 flex-1">
         {v.type === "pdf" ? (
-          <iframe src={v.src} title={award.title} className="h-full w-full border-0 bg-white" />
+          <iframe src={`${v.src}#navpanes=0&view=FitH`} title={award.title} className="h-full w-full border-0 bg-white" />
         ) : (
           // eslint-disable-next-line @next/next/no-img-element
           <img
             src={v.src}
             alt={award.imageAlt || award.title}
-            onClick={(e) => e.stopPropagation()}
             className="mx-auto h-full w-full object-contain p-3"
           />
         )}
       </div>
+    </div>
     </div>
   );
 }
