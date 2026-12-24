@@ -1,4 +1,5 @@
 "use client";
+import CertFileField from "@/components/admin/CertFileField";
 import { signOut } from "firebase/auth";
 import { Award, Briefcase, ExternalLink, FolderGit2, GraduationCap, Inbox, Loader2, LogOut, NotebookText, Quote, UserRound, Wrench } from "lucide-react";
 import { useRouter } from "next/navigation";
@@ -341,7 +342,7 @@ export default function Dashboard() {
                         <TextField label="Date" value={a.date} onChange={(v) => up({ date: v })} />
                       </div>
                       <AreaField label="Description" rows={3} value={a.description} onChange={(v) => up({ description: v })} />
-                      <TextField label="Certificate link" type="url" value={a.link} onChange={(v) => up({ link: v })} />
+                      <CertFileField value={a.file} onChange={(file, fileType) => up({ file, fileType: fileType || undefined })} />
                       <MediaField label="Image" folder="awards" value={a.image} onChange={(v) => up({ image: v, imageIsPlaceholder: false })} />
                       <TextField label="Image alt text" value={a.imageAlt} onChange={(v) => up({ imageAlt: v })} />
                     </>

@@ -35,6 +35,11 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    // Certificate files (PDF/image bytes). Written and served only through /api/cert (Admin SDK).
+    match /certFiles/{docId} {
+      allow read, write: if false;
+    }
+
     // Testimonials. Submitted, listed, approved and deleted only through /api/testimonials
     // (Admin SDK); clients never touch the collection. Same as the default deny, spelled out.
     match /testimonials/{docId} {

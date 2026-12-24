@@ -111,6 +111,9 @@ export type Award = Ordered & {
   imageAlt: string;
   imageIsPlaceholder: boolean;
   link: string;
+  /** Certificate file stored on Firebase, served from /api/cert/<id>. */
+  file?: string;
+  fileType?: "pdf" | "image";
   kind?: "award" | "certification";
   /** Skill/tool names this links to in the knowledge graph. */
   tags?: string[];

@@ -50,6 +50,20 @@ export async function uploadFile(file: File, folder: "projects" | "awards" | "pr
   return json.url as string;
 }
 
+/** Saves a certificate (PDF or image) on Firebase; returns its public URL. */
+export async function uploadCertFile(file: File) {
+  const body = new FormData();
+  body.set("file", file);
+  const res = await fetch("/api/cert", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${await idToken()}` },
+    body,
+  });
+  const json = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(json.error || "Upload failed.");
+  return json as { url: string; fileType: "pdf" | "image" };
+}
+
 /** Deletes a file previously uploaded to Vercel Blob. Local /public paths are ignored. */
 export async function deleteUploaded(url: string) {
   if (!url.includes(".public.blob.vercel-storage.com")) return;
