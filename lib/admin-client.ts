@@ -11,8 +11,10 @@ import {
   setDoc,
   writeBatch,
 } from "firebase/firestore";
+import { upload } from "@vercel/blob/client";
 import { auth, db } from "./firebase";
 import { defaultContent } from "./defaults";
+import type { Note, NoteCategory } from "./notes";
 import type { Testimonial } from "./testimonials";
 import { COLLECTIONS, SETTINGS_DOC, type SiteSettings } from "./types";
 
@@ -170,6 +172,50 @@ export const loadTestimonials = async (): Promise<Testimonial[]> => (await testi
 export const updateTestimonial = (id: string, patch: Partial<Pick<Testimonial, "status" | "quote" | "role" | "company" | "project">>) =>
   testimonialFetch("PATCH", { id, ...patch });
 export const deleteTestimonial = (id: string) => testimonialFetch("DELETE", { id });
+
+// ---- Study notes (all through the server: Firestore rules deny client access) ----
+
+async function notesFetch(method: "GET" | "POST" | "PATCH" | "DELETE", body?: Record<string, unknown>) {
+  const res = await fetch("/api/notes", {
+    method,
+    headers: { Authorization: `Bearer ${await idToken()}`, ...(body ? { "Content-Type": "application/json" } : {}) },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  const json = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(json.error || "Request failed.");
+  return json;
+}
+
+export const loadNotes = (): Promise<{ categories: NoteCategory[]; notes: Note[] }> => notesFetch("GET");
+export const addNoteCategory = (name: string) => notesFetch("POST", { kind: "category", name });
+export const addNote = (n: Pick<Note, "title" | "description" | "categoryId" | "url" | "pages" | "size">) =>
+  notesFetch("POST", { kind: "note", ...n });
+export const updateNoteCategory = (id: string, patch: Partial<Pick<NoteCategory, "name" | "active">>) =>
+  notesFetch("PATCH", { kind: "category", id, ...patch });
+export const updateNote = (id: string, patch: Partial<Pick<Note, "title" | "description" | "categoryId" | "pages" | "active">>) =>
+  notesFetch("PATCH", { kind: "note", id, ...patch });
+export const deleteNoteCategory = (id: string) => notesFetch("DELETE", { kind: "category", id });
+export const deleteNote = (id: string) => notesFetch("DELETE", { kind: "note", id });
+
+/** Sends a PDF straight to Vercel Blob (any size up to the limit) and returns its public address. */
+export async function uploadNotePdf(file: File, onProgress?: (percent: number) => void) {
+  const base =
+    file.name
+      .replace(/\.[^.]+$/, "")
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-|-$/g, "")
+      .slice(0, 60) || "notes";
+  const blob = await upload(`portfolio/notes/${base}.pdf`, file, {
+    access: "public",
+    contentType: "application/pdf",
+    handleUploadUrl: "/api/notes/upload",
+    headers: { Authorization: `Bearer ${await idToken()}` },
+    multipart: file.size > 8 * 1024 * 1024,
+    onUploadProgress: ({ percentage }) => onProgress?.(Math.round(percentage)),
+  });
+  return blob.url;
+}
 
 export const newId = () =>
   Date.now().toString(36) + Math.random().toString(36).slice(2, 8);

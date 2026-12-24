@@ -29,13 +29,20 @@ export default function LinkStats({ className = "mt-4 justify-center" }: { class
   useEffect(() => {
     const id = visitorId();
     let first = true;
-    const loadStats = () =>
-      fetch("/api/links/stats", { cache: "no-store" })
-        .then((r) => (r.ok ? (r.json() as Promise<Stats>) : null))
-        .then((s) => s && setStats(s))
-        .catch(() => {});
+    let live = true;
+    let fresh = false; // the visit call's numbers beat the quick first fetch, whichever arrives last
+    const show = (s: Stats | null | undefined, isFresh = false) => {
+      if (!live || !s || (fresh && !isFresh)) return;
+      if (isFresh) fresh = true;
+      setStats(s);
+    };
+    // Show numbers straight away; the visit call below returns fresher ones that include this visitor.
+    fetch("/api/links/stats")
+      .then((r) => (r.ok ? (r.json() as Promise<Stats>) : null))
+      .then((d) => show(d))
+      .catch(() => {});
     const ping = () => {
-      if (document.visibilityState !== "visible") return Promise.resolve();
+      if (document.visibilityState !== "visible") return;
       let view = false;
       if (first) {
         try {
@@ -46,18 +53,25 @@ export default function LinkStats({ className = "mt-4 justify-center" }: { class
         }
         first = false;
       }
-      return fetch("/api/links/visit", {
+      fetch("/api/links/visit", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ id, view }),
         keepalive: true,
+        cache: "no-store",
       })
-        .then(() => loadStats())
+        .then((r) => (r.ok ? (r.json() as Promise<{ stats?: Stats | null }>) : null))
+        .then((d) => show(d?.stats, true))
         .catch(() => {});
     };
     ping();
     const timer = setInterval(ping, PING_MS);
-    return () => clearInterval(timer);
+    document.addEventListener("visibilitychange", ping); // coming back to the tab counts as live again at once
+    return () => {
+      live = false;
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", ping);
+    };
   }, []);
 
   const n = (v?: number) => (stats && v !== undefined ? v.toLocaleString("en-IN") : "–");

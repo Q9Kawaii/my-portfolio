@@ -13,6 +13,7 @@ const LABELS: Record<string, string> = {
   "/lab": "Security lab",
   "/services": "Services",
   "/demos": "Client demos",
+  "/notes": "Study notes",
   "/services/terms": "Terms",
   "/services/privacy": "Privacy",
   "/services/refund": "Refunds",
