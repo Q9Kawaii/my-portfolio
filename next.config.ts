@@ -48,15 +48,20 @@ const nextConfig: NextConfig = {
   async rewrites() {
     // Tech Brief is a separate app on Cloudflare Workers, served here under /news.
     const news = "https://tech-brief.yashdingar17.workers.dev/news";
+    // The design style gallery is another one, served under /design.
+    const design = "https://design-styles.yashdingar17.workers.dev/design";
     return [
       { source: "/news", destination: news },
       { source: "/news/:path*", destination: `${news}/:path*` },
+      { source: "/design", destination: design },
+      { source: "/design/:path*", destination: `${design}/:path*` },
     ];
   },
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },
-      { source: "/((?!admin|api/cert).*)", headers: publicHeaders },
+      // The gallery under /design sends its own, stricter policy.
+      { source: "/((?!admin|api/cert|design(?:/|$)).*)", headers: publicHeaders },
       // Stored certificates are framed by our own full-screen viewer, so allow same-origin framing only.
       {
         source: "/api/cert/:id",
