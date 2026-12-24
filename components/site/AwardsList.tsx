@@ -21,6 +21,7 @@ function downloadHref(src: string, title: string) {
 function Viewer({ award, onClose }: { award: Award; onClose: () => void }) {
   const v = viewable(award)!;
   const closeRef = useRef<HTMLButtonElement>(null);
+  const [loaded, setLoaded] = useState(v.type !== "pdf");
 
   useEffect(() => {
     const prev = document.body.style.overflow;
@@ -36,7 +37,7 @@ function Viewer({ award, onClose }: { award: Award; onClose: () => void }) {
 
   return (
     <div
-      className="fixed inset-0 z-[1000] flex items-center justify-center bg-black/55 p-4 backdrop-blur-md sm:p-8"
+      className="fixed inset-0 z-[1000] flex items-center justify-center bg-black/60 p-4 backdrop-blur-[6px] sm:p-8"
       onClick={onClose}
     >
     <div
@@ -68,9 +69,20 @@ function Viewer({ award, onClose }: { award: Award; onClose: () => void }) {
           <X size={18} aria-hidden />
         </button>
       </div>
-      <div className="min-h-0 flex-1">
+      <div className="relative min-h-0 flex-1">
+        {!loaded && (
+          <div className="absolute inset-0 flex items-center justify-center gap-3 text-sm text-white/70">
+            <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white" aria-hidden />
+            Loading certificate…
+          </div>
+        )}
         {v.type === "pdf" ? (
-          <iframe src={`${v.src}#navpanes=0&view=FitH`} title={award.title} className="h-full w-full border-0 bg-white" />
+          <iframe
+            src={`${v.src}#navpanes=0&view=FitH`}
+            title={award.title}
+            onLoad={() => setLoaded(true)}
+            className="h-full w-full border-0 bg-white"
+          />
         ) : (
           // eslint-disable-next-line @next/next/no-img-element
           <img
@@ -83,6 +95,15 @@ function Viewer({ award, onClose }: { award: Award; onClose: () => void }) {
     </div>
     </div>
   );
+}
+
+/** Warm the browser cache so the certificate is ready by the time the window opens. */
+const warmed = new Set<string>();
+function warm(a: Award) {
+  const v = viewable(a);
+  if (!v || warmed.has(v.src)) return;
+  warmed.add(v.src);
+  fetch(v.src).catch(() => {});
 }
 
 export default function AwardsList({ awards }: { awards: Award[] }) {
@@ -132,6 +153,9 @@ export default function AwardsList({ awards }: { awards: Award[] }) {
                 <button
                   type="button"
                   onClick={() => setOpen(a)}
+                  onPointerEnter={() => warm(a)}
+                  onFocus={() => warm(a)}
+                  onTouchStart={() => warm(a)}
                   aria-label={`View certificate: ${a.title}`}
                   className="group card card-hover flex w-full items-start gap-4 p-3 text-left sm:gap-5"
                 >
