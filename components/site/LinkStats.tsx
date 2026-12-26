@@ -23,7 +23,7 @@ function visitorId() {
 }
 
 /** One small line of visit counts: people here now, last 7 days, this month, this year, unique visitors. */
-export default function LinkStats({ className = "mt-4 justify-center" }: { className?: string }) {
+export default function LinkStats({ className = "mt-4 justify-center", scope = "home" }: { className?: string; scope?: "home" | "notes" | "news" | "design" }) {
   const [stats, setStats] = useState<Stats | null>(null);
 
   useEffect(() => {
@@ -37,7 +37,7 @@ export default function LinkStats({ className = "mt-4 justify-center" }: { class
       setStats(s);
     };
     // Show numbers straight away; the visit call below returns fresher ones that include this visitor.
-    fetch("/api/links/stats")
+    fetch(`/api/links/stats?scope=${scope}`)
       .then((r) => (r.ok ? (r.json() as Promise<Stats>) : null))
       .then((d) => show(d))
       .catch(() => {});
@@ -46,8 +46,8 @@ export default function LinkStats({ className = "mt-4 justify-center" }: { class
       let view = false;
       if (first) {
         try {
-          view = !sessionStorage.getItem(VIEWED_KEY); // one view per browser session
-          if (view) sessionStorage.setItem(VIEWED_KEY, "1");
+          view = !sessionStorage.getItem(`${VIEWED_KEY}-${scope}`); // one view per browser session
+          if (view) sessionStorage.setItem(`${VIEWED_KEY}-${scope}`, "1");
         } catch {
           view = true;
         }
@@ -56,7 +56,7 @@ export default function LinkStats({ className = "mt-4 justify-center" }: { class
       fetch("/api/links/visit", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id, view }),
+        body: JSON.stringify({ id, view, scope }),
         keepalive: true,
         cache: "no-store",
       })
@@ -72,7 +72,7 @@ export default function LinkStats({ className = "mt-4 justify-center" }: { class
       clearInterval(timer);
       document.removeEventListener("visibilitychange", ping);
     };
-  }, []);
+  }, [scope]);
 
   const n = (v?: number) => (stats && v !== undefined ? v.toLocaleString("en-IN") : "–");
   const items: [string, string][] = [

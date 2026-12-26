@@ -42,7 +42,7 @@ export function GET() {
     '<nav aria-label="Products"><h2>Products</h2><ul>' + d.products.map(function (l) { return "<li>" + link(l) + "</li>"; }).join("") + '</ul></nav>' +
     '<div class="stats" id="s"></div></div></footer>';
   document.body.appendChild(host);
-  fetch(d.stats).then(function (r) { return r.ok ? r.json() : null; }).then(function (s) {
+  var sc = /^\\/(news|design|notes)(\\/|$)/.exec(location.pathname); fetch(d.stats + "?scope=" + (sc ? sc[1] : "home")).then(function (r) { return r.ok ? r.json() : null; }).then(function (s) {
     if (!s) return;
     var n = function (v, l) { return "<span><b>" + v + "</b> " + l + "</span>"; };
     root.getElementById("s").innerHTML = n(s.live, "live") + n(s.week, "7 days") + n(s.month, "month") + n(s.year, "year") + n(s.unique, "unique");
