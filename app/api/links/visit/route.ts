@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getLinkStats, recordVisit } from "@/lib/link-stats";
+import { getLinkStats, parseScope, recordVisit } from "@/lib/link-stats";
 import { clientIp, createRateLimiter } from "@/lib/rate-limit";
 
 // Public beacon from the /links page: "this browser is here" (and, once per session, "this is a new visit").
@@ -14,13 +14,14 @@ export async function POST(req: Request) {
   if (!ALLOWED_ORIGIN.test(origin) || BOT_RE.test(req.headers.get("user-agent") ?? "")) {
     return new NextResponse(null, { status: 204 });
   }
-  const body = (await req.json().catch(() => null)) as { id?: unknown; view?: unknown } | null;
+  const body = (await req.json().catch(() => null)) as { id?: unknown; view?: unknown; scope?: unknown } | null;
   if (typeof body?.id !== "string" || !ID_RE.test(body.id)) return NextResponse.json({ ok: false }, { status: 400 });
   if (limited(clientIp(req))) return NextResponse.json({ ok: false }, { status: 429 });
   try {
-    const ok = await recordVisit(body.id, body.view === true);
+    const scope = parseScope(body.scope);
+    const ok = await recordVisit(body.id, body.view === true, scope);
     // Send the fresh numbers back in the same response: one round trip, and never a stale edge-cached copy.
-    const stats = ok ? await getLinkStats().catch(() => null) : null;
+    const stats = ok ? await getLinkStats(scope).catch(() => null) : null;
     return NextResponse.json({ ok, stats }, { status: ok ? 200 : 503, headers: { "Cache-Control": "no-store" } });
   } catch (err) {
     console.error("[links] visit failed:", err);

@@ -5,9 +5,15 @@ import { getAdminDb } from "./firebase-admin";
 // Visit counters for /links. Firestore rules deny all client access to these collections;
 // everything goes through the API routes with the Admin SDK. No personal data is stored:
 // a visitor is a random id the browser makes up, and IP addresses are never saved.
-const DAYS = "linkDays"; // one doc per day: { views }
-const VISITORS = "linkVisitors"; // one doc per browser: { firstSeen, lastSeen }
-const TOTALS = "linkStats/totals"; // { unique }
+// Each page or site has its own counters ("scope"). The main portfolio ("home") keeps the original
+// collections; every other scope gets its own, so its unique-visitor count is its own.
+export const SCOPES = ["home", "notes", "news", "design"] as const;
+export type Scope = (typeof SCOPES)[number];
+export const parseScope = (v: unknown): Scope => (SCOPES as readonly string[]).includes(v as string) ? (v as Scope) : "home";
+const names = (scope: Scope) => {
+  const sfx = scope === "home" ? "" : `_${scope}`;
+  return { DAYS: `linkDays${sfx}`, VISITORS: `linkVisitors${sfx}`, TOTALS: `linkStats/totals${sfx}` };
+};
 const IST_OFFSET_MS = 5.5 * 60 * 60 * 1000; // days roll over at midnight India time
 const LIVE_WINDOW_MS = 90 * 1000;
 
@@ -16,9 +22,10 @@ export type LinkStats = { live: number; week: number; month: number; year: numbe
 const dayKey = (t: number) => new Date(t + IST_OFFSET_MS).toISOString().slice(0, 10);
 
 /** Counts a heartbeat or a new visit. `view` is true once per browser session. */
-export async function recordVisit(id: string, view: boolean): Promise<boolean> {
+export async function recordVisit(id: string, view: boolean, scope: Scope = "home"): Promise<boolean> {
   const db = getAdminDb();
   if (!db) return false;
+  const { DAYS, VISITORS, TOTALS } = names(scope);
   const visitor = db.collection(VISITORS).doc(id);
   const totals = db.doc(TOTALS);
   await db.runTransaction(async (tx) => {
@@ -36,9 +43,10 @@ export async function recordVisit(id: string, view: boolean): Promise<boolean> {
 }
 
 /** Views for the last 7 days, this month and this year, people on the page right now, and all-time unique visitors. */
-export async function getLinkStats(): Promise<LinkStats | null> {
+export async function getLinkStats(scope: Scope = "home"): Promise<LinkStats | null> {
   const db = getAdminDb();
   if (!db) return null;
+  const { DAYS, VISITORS, TOTALS } = names(scope);
   const now = Date.now();
   const today = dayKey(now);
   const month = today.slice(0, 7);

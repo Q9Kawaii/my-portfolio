@@ -5,7 +5,7 @@ import { getContent } from "@/lib/content";
 export default async function NotesLayout({ children }: { children: React.ReactNode }) {
   const { settings } = await getContent();
   return (
-    <SubPageShell section="Study notes" footer={<Footer s={settings} />}>
+    <SubPageShell section="Study notes" footer={<Footer s={settings} scope="notes" />}>
       {children}
     </SubPageShell>
   );
