@@ -1,9 +1,10 @@
-import { ArrowUpRight, Briefcase, Gamepad2, Github, Instagram, Linkedin, ShieldCheck, Twitter, type LucideIcon } from "lucide-react";
+import { ArrowUpRight, Briefcase, Gamepad2, Gauge, Github, HardDrive, Instagram, Keyboard, Linkedin, Newspaper, NotebookText, Palette, ShieldCheck, Twitter, type LucideIcon } from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
-import LinkStats from "@/components/site/LinkStats";
+// import LinkStats from "@/components/site/LinkStats"; // visit counts hidden for now
 import ThemeToggle from "@/components/ThemeToggle";
 import { getContent } from "@/lib/content";
+import { SPEED_COMBINE_URL, UNIDRIVE_URL } from "@/lib/footer-links";
 
 export const metadata: Metadata = {
   title: "Links",
@@ -22,6 +23,12 @@ const OTHER_PRODUCTS = [
     note: "The best Steam sale picks for your taste",
     Icon: Gamepad2,
   },
+  { label: "Tech Brief", href: "/news", note: "The day's tech news, ranked", Icon: Newspaper },
+  { label: "Design styles", href: "/design", note: "Find a style and copy its prompt", Icon: Palette },
+  { label: "UniDrive", href: UNIDRIVE_URL, note: "All your Google Drives as one Windows drive", Icon: HardDrive },
+  { label: "Speed Combine", href: SPEED_COMBINE_URL, note: "Use all your internet connections at once", Icon: Gauge },
+  { label: "Test peripherals", href: "/testperipherals", note: "Check your devices in the browser", Icon: Keyboard },
+  { label: "Study notes", href: "/notes", note: "My notes, free to read and download", Icon: NotebookText },
 ];
 
 type Item = { label: string; href: string; Icon: LucideIcon; external?: boolean; note?: string };
@@ -103,7 +110,7 @@ export default async function LinksPage() {
           <p className="mt-8 text-center font-mono text-[0.68rem] uppercase tracking-[0.12em] text-muted">
             © {new Date().getFullYear()} {s.name}
           </p>
-          <LinkStats />
+          {/* Visit counts hidden for now: <LinkStats /> */}
         </footer>
       </div>
     </main>

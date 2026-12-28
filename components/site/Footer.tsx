@@ -2,10 +2,10 @@ import Link from "next/link";
 import { MAIN_LINKS, PRODUCT_LINKS } from "@/lib/footer-links";
 import type { SiteSettings } from "@/lib/types";
 import { WRAP } from "./ui";
-import LinkStats from "./LinkStats";
+// import LinkStats from "./LinkStats"; // visit counts hidden for now
 
 /** Quiet sign-off: one thin rule and a single mono line. */
-export default function Footer({ s, scope = "home" }: { s: SiteSettings; scope?: "home" | "notes" | "news" | "design" }) {
+export default function Footer({ s }: { s: SiteSettings; scope?: "home" | "notes" | "news" | "design" }) {
   return (
     <footer className="border-t border-line">
       {/* Phones: extra bottom room so the fixed tab bar never covers the last line. */}
@@ -45,7 +45,8 @@ export default function Footer({ s, scope = "home" }: { s: SiteSettings; scope?:
         </ul>
       </nav>
       <div className={`${WRAP} -mt-1 pb-[calc(5rem+env(safe-area-inset-bottom))] md:pb-8`}>
-        <LinkStats className="justify-start" scope={scope} />
+        {/* Visit counts hidden for now. To bring them back, uncomment this and the import, and add `scope = "home"` to the props.
+        <LinkStats className="justify-start" scope={scope} /> */}
       </div>
     </footer>
   );

@@ -41,13 +41,15 @@ export function GET() {
     '</style><footer><div class="w"><div class="row"><p style="margin:0">© ' + new Date().getFullYear() + ' Yash Dingar / End of file</p>' +
     '<div class="links">' + d.main.map(link).join("") + '<a href="#top">Back to top ↑</a></div></div>' +
     '<nav aria-label="Products"><h2>Products</h2><ul>' + d.products.map(function (l) { return "<li>" + link(l) + "</li>"; }).join("") + '</ul></nav>' +
-    '<div class="stats" id="s"></div></div></footer>';
+    // Visit counts hidden for now. To bring them back, uncomment this line and the fetch below, and remove the line after this one.
+    // '<div class="stats" id="s"></div></div></footer>';
+    '</div></footer>';
   document.body.appendChild(host);
-  var sc = /^\\/(news|design|notes|testperipherals)(\\/|$)/.exec(location.pathname); fetch(d.stats + "?scope=" + (sc ? sc[1] : "home")).then(function (r) { return r.ok ? r.json() : null; }).then(function (s) {
-    if (!s) return;
-    var n = function (v, l) { return "<span><b>" + v + "</b> " + l + "</span>"; };
-    root.getElementById("s").innerHTML = n(s.live, "live") + n(s.week, "7 days") + n(s.month, "month") + n(s.year, "year") + n(s.unique, "unique");
-  }).catch(function () {});
+  // var sc = /^\\/(news|design|notes|testperipherals)(\\/|$)/.exec(location.pathname); fetch(d.stats + "?scope=" + (sc ? sc[1] : "home")).then(function (r) { return r.ok ? r.json() : null; }).then(function (s) {
+  //   if (!s) return;
+  //   var n = function (v, l) { return "<span><b>" + v + "</b> " + l + "</span>"; };
+  //   root.getElementById("s").innerHTML = n(s.live, "live") + n(s.week, "7 days") + n(s.month, "month") + n(s.year, "year") + n(s.unique, "unique");
+  // }).catch(function () {});
 })();
 `.replace("%YEAR%", "");
 

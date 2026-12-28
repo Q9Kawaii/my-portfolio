@@ -5,6 +5,9 @@
  */
 export const SITE_URL = "https://www.yashdingar.in";
 
+export const UNIDRIVE_URL = "https://q9kawaii.github.io/UniDrive/";
+export const SPEED_COMBINE_URL = "https://q9kawaii.github.io/speed-combine/";
+
 export type FooterLink = { label: string; href: string; external?: boolean };
 
 /** The main row. "Back to top" is added by each footer itself. */
@@ -20,6 +23,6 @@ export const PRODUCT_LINKS: FooterLink[] = [
   { label: "Design", href: "/design" },
   { label: "Games to buy", href: "https://steam.yashdingar.in", external: true },
   { label: "Test peripherals", href: "/testperipherals", external: true },
-  { label: "UniDrive", href: "https://q9kawaii.github.io/UniDrive/", external: true },
-  { label: "Speed Combine", href: "https://q9kawaii.github.io/speed-combine/", external: true },
+  { label: "UniDrive", href: UNIDRIVE_URL, external: true },
+  { label: "Speed Combine", href: SPEED_COMBINE_URL, external: true },
 ];
