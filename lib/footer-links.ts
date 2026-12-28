@@ -5,8 +5,8 @@
  */
 export const SITE_URL = "https://www.yashdingar.in";
 
-export const UNIDRIVE_URL = "https://q9kawaii.github.io/UniDrive/";
-export const SPEED_COMBINE_URL = "https://q9kawaii.github.io/speed-combine/";
+export const UNIDRIVE_URL = "https://unidrive.yashdingar.in/";
+export const SPEED_COMBINE_URL = "https://speedcombine.yashdingar.in/";
 
 export type FooterLink = { label: string; href: string; external?: boolean };
 
