@@ -19,6 +19,7 @@ export const PRODUCT_LINKS: FooterLink[] = [
   { label: "Update yourself", href: "/news" },
   { label: "Design", href: "/design" },
   { label: "Games to buy", href: "https://steam.yashdingar.in", external: true },
+  { label: "Test peripherals", href: "/testperipherals", external: true },
   { label: "UniDrive", href: "https://q9kawaii.github.io/UniDrive/", external: true },
   { label: "Speed Combine", href: "https://q9kawaii.github.io/speed-combine/", external: true },
 ];
