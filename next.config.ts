@@ -3,9 +3,10 @@ import type { NextConfig } from "next";
 const securityHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
   { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains; preload" },
 ];
+
+const permissionsPolicy = { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" };
 
 /**
  * Content-Security-Policy for the public site (admin keeps its own headers: Google sign-in needs more).
@@ -43,25 +44,35 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     // Old CV location, still linked from the previous site and elsewhere.
-    return [{ source: "/images/stock/cv.pdf", destination: "/cv/yash-dingar-resume.pdf", permanent: false }];
+    return [
+      { source: "/images/stock/cv.pdf", destination: "/cv/yash-dingar-resume.pdf", permanent: false },
+      // A common misspelling of the peripheral tester.
+      { source: "/testperiferals", destination: "/testperipherals", permanent: true },
+    ];
   },
   async rewrites() {
     // Tech Brief is a separate app on Cloudflare Workers, served here under /news.
     const news = "https://tech-brief.yashdingar17.workers.dev/news";
     // The design style gallery is another one, served under /design.
     const design = "https://design-styles.yashdingar17.workers.dev/design";
+    // So is the peripheral tester, served under /testperipherals.
+    const peripherals = "https://test-peripherals.yashdingar17.workers.dev/testperipherals";
     return [
       { source: "/news", destination: news },
       { source: "/news/:path*", destination: `${news}/:path*` },
       { source: "/design", destination: design },
       { source: "/design/:path*", destination: `${design}/:path*` },
+      { source: "/testperipherals", destination: peripherals },
+      { source: "/testperipherals/:path*", destination: `${peripherals}/:path*` },
     ];
   },
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },
-      // The gallery under /design sends its own, stricter policy.
-      { source: "/((?!admin|api/cert|design(?:/|$)).*)", headers: publicHeaders },
+      // The peripheral tester needs the camera and microphone, so it sends its own policies.
+      { source: "/((?!testperipherals(?:/|$)).*)", headers: [permissionsPolicy] },
+      // The gallery under /design sends its own, stricter policy, and so does the peripheral tester.
+      { source: "/((?!admin|api/cert|(?:design|testperipherals)(?:/|$)).*)", headers: publicHeaders },
       // Stored certificates are framed by our own full-screen viewer, so allow same-origin framing only.
       {
         source: "/api/cert/:id",

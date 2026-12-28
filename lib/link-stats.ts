@@ -7,7 +7,7 @@ import { getAdminDb } from "./firebase-admin";
 // a visitor is a random id the browser makes up, and IP addresses are never saved.
 // Each page or site has its own counters ("scope"). The main portfolio ("home") keeps the original
 // collections; every other scope gets its own, so its unique-visitor count is its own.
-export const SCOPES = ["home", "notes", "news", "design"] as const;
+export const SCOPES = ["home", "notes", "news", "design", "testperipherals"] as const;
 export type Scope = (typeof SCOPES)[number];
 export const parseScope = (v: unknown): Scope => (SCOPES as readonly string[]).includes(v as string) ? (v as Scope) : "home";
 const names = (scope: Scope) => {
