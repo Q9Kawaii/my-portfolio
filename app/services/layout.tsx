@@ -1,3 +1,4 @@
+import { GAMES_URL } from "@/lib/footer-links";
 import Link from "next/link";
 import ThemeToggle from "@/components/ThemeToggle";
 import AuthorBio from "@/components/site/AuthorBio";
@@ -42,6 +43,11 @@ export default function ServicesLayout({ children }: { children: React.ReactNode
                 </Link>
               </li>
             ))}
+            <li>
+              <a href={GAMES_URL} className="text-text underline-offset-4 hover:text-accent hover:underline">
+                Play games
+              </a>
+            </li>
           </ul>
         </div>
       </footer>

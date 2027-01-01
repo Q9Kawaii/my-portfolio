@@ -1,3 +1,4 @@
+import { GAMES_URL } from "@/lib/footer-links";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import ThemeToggle from "../ThemeToggle";
@@ -46,9 +47,14 @@ export default function SubPageShell({
           <p>
             © {new Date().getFullYear()} Yash Dingar <span aria-hidden className="mx-1.5 text-line">/</span> {section}
           </p>
-          <Link href="/" className="link-draw self-start py-2 hover:text-text sm:self-auto">
-            yashdingar.in
-          </Link>
+          <div className="flex items-center gap-4">
+            <a href={GAMES_URL} className="link-draw py-2 hover:text-text">
+              Play games
+            </a>
+            <Link href="/" className="link-draw py-2 hover:text-text">
+              yashdingar.in
+            </Link>
+          </div>
         </div>
       </footer>
       )}

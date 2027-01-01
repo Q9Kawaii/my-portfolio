@@ -1,10 +1,10 @@
-import { ArrowUpRight, Briefcase, Gamepad2, Gauge, Github, HardDrive, Instagram, Keyboard, Linkedin, Newspaper, NotebookText, Palette, ShieldCheck, Twitter, type LucideIcon } from "lucide-react";
+import { ArrowUpRight, Briefcase, Gamepad2, Gauge, Github, HardDrive, Instagram, Joystick, Keyboard, Linkedin, Newspaper, NotebookText, Palette, ShieldCheck, Twitter, type LucideIcon } from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
 // import LinkStats from "@/components/site/LinkStats"; // visit counts hidden for now
 import ThemeToggle from "@/components/ThemeToggle";
 import { getContent } from "@/lib/content";
-import { SPEED_COMBINE_URL, UNIDRIVE_URL } from "@/lib/footer-links";
+import { GAMES_URL, SPEED_COMBINE_URL, UNIDRIVE_URL } from "@/lib/footer-links";
 
 export const metadata: Metadata = {
   title: "Links",
@@ -23,6 +23,7 @@ const OTHER_PRODUCTS = [
     note: "The best Steam sale picks for your taste",
     Icon: Gamepad2,
   },
+  { label: "Play games", href: GAMES_URL, note: "Free browser games to play with friends", Icon: Joystick },
   { label: "Tech Brief", href: "/news", note: "The day's tech news, ranked", Icon: Newspaper },
   { label: "Design styles", href: "/design", note: "Find a style and copy its prompt", Icon: Palette },
   { label: "UniDrive", href: UNIDRIVE_URL, note: "All your Google Drives as one Windows drive", Icon: HardDrive },
